@@ -7,6 +7,7 @@
 ---
 --- Commands:  :Dired [dir]   :DiredJump
 ---
+--- TASK(20261116-220017): Make this be autogen and updated with the current keybinds
 --- Default keys inside a Dired buffer (evil-collection flavoured, all remappable):
 ---   <CR> f  visit file / enter dir      o   visit in other window
 ---   ^ -     parent directory            gr  revert (refresh)
@@ -88,7 +89,7 @@ local PREFIX = 1 + 1 + 10 + 1 + 8 + 1 + 16 + 1
 ---------------------------------------------------------------------------
 
 local function notify(msg, level)
-	-- TODO: change this to [INFO] Dired: <msg>
+	-- TASK(20261116-220104): change this to [INFO] Dired: <msg>
 	-- vim.notify("dired: " .. msg, level or vim.log.levels.INFO)
 	return
 end
@@ -230,7 +231,7 @@ local function define_hl()
 	local links = {
 		DiredHeader = "Title",
 		DiredDir = "Directory",
-		DiredSymlink = "Constant",
+		DiredSymlink = "Keyword",
 		DiredMeta = "Comment",
 		DiredMark = "WarningMsg",
 		DiredFlagged = "ErrorMsg",
@@ -637,7 +638,7 @@ A.touch = function(buf)
 	end)
 end
 
--- TODO: add suport for other chmod modes
+-- TASK(20261116-220122): add suport for other chmod modes
 A.chmod = function(buf)
   local st, list = states[buf], targets(buf)
   if #list == 0 then return end
@@ -956,7 +957,74 @@ function M.jump()
 	M.open(fs.dirname(file), fs.basename(file))
 end
 
--- TODO: Move this to plugin/
+local keys = {
+    vi = {
+		["<CR>"] = "visit",
+		f = "visit",
+		o = "visit_other",
+		["^"] = "up",
+		["-"] = "up",
+		gr = "revert",
+		s = "sort",
+		gh = "hidden",
+		m = "mark",
+		u = "unmark",
+		U = "unmark_all",
+		t = "toggle_marks",
+		d = "flag",
+		x = "execute",
+		["%m"] = "mark_regex",
+		["%d"] = "flag_regex",
+		D = "delete",
+		R = "move",
+		C = "copy",
+		["+"] = "mkdir",
+		N = "touch",
+		['='] = "chmod",
+			["!"] = "shell",
+		X = "open_external",
+		yy = "yank_name",
+		Y = "yank_path",
+		q = "quit",
+		["<C-x><C-q>"] = "wdired",
+		gW = "wdired",
+		i = "wdired",
+    },
+    default = {
+		["<CR>"] = "visit",
+		f = "visit",
+		o = "visit_other",
+		["^"] = "up",
+		["-"] = "up",
+		gr = "revert",
+		s = "sort",
+		gh = "hidden",
+		m = "mark",
+		u = "unmark",
+		U = "unmark_all",
+		t = "toggle_marks",
+		d = "flag",
+		x = "execute",
+		["%m"] = "mark_regex",
+		["%d"] = "flag_regex",
+		D = "delete",
+		R = "move",
+		C = "copy",
+		["+"] = "mkdir",
+		N = "touch",
+		['='] = "chmod",
+		M = "chmod",
+		["!"] = "shell",
+		X = "open_external",
+		yy = "yank_name",
+		Y = "yank_path",
+		q = "quit",
+		["<C-x><C-q>"] = "wdired",
+    }
+}
+
+
+-- TASK(20261116-220152): Move this to plugin/
 function M.setup(opts)
 	M.config = vim.tbl_deep_extend("force", M.config, opts or {})
 	local g = api.nvim_create_augroup("dired", { clear = true })
