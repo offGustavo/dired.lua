@@ -27,6 +27,7 @@
 local api, fn, fs = vim.api, vim.fn, vim.fs
 local uv = vim.uv or vim.loop
 local bit = require("bit")
+local band, bor, bnot = bit.band, bit.bor, bit.bnot
 
 local M = {}
 
@@ -638,17 +639,86 @@ A.touch = function(buf)
 	end)
 end
 
--- TASK(20261116-220122): add suport for other chmod modes
+
+-- permission bits per class
+local CLASS = {
+  u = { r = 256, w = 128, x = 64, special = 2048, all = 448 }, -- setuid
+  g = { r = 32,  w = 16,  x = 8,  special = 1024, all = 56  }, -- setgid
+  o = { r = 4,   w = 2,   x = 1,  special = 512,  all = 7   }, -- sticky
+}
+
+-- Parse an octal ("755") or symbolic ("+x", "u+x,g-w", "a=rx") mode.
+-- `cur` is the current permission bits, `is_dir` is used for the "X" flag.
+local function parse_mode(s, cur, is_dir)
+  s = vim.trim(s or "")
+  if s == "" then return nil end
+  if s:match("^[0-7]+$") then return tonumber(s, 8) end
+
+  local mode = cur
+  for clause in s:gmatch("[^,]+") do
+    local who, op, perms = clause:match("^([ugoa]*)([-+=])([rwxXst]*)$")
+    if not op then return nil end
+    if who == "" or who:find("a") then who = "ugo" end
+
+    local had_exec = band(cur, 73) ~= 0 -- any x bit set (64+8+1)
+    local bits, clear = 0, 0
+    for c in who:gmatch(".") do
+      local cl = CLASS[c]
+      clear = bor(clear, cl.all, cl.special)
+      for p in perms:gmatch(".") do
+        if p == "r" or p == "w" then
+          bits = bor(bits, cl[p])
+        elseif p == "x" then
+          bits = bor(bits, cl.x)
+        elseif p == "X" and (is_dir or had_exec) then
+          bits = bor(bits, cl.x)
+        elseif p == "s" and c ~= "o" then
+          bits = bor(bits, cl.special)
+        elseif p == "t" and c == "o" then
+          bits = bor(bits, cl.special)
+        end
+      end
+    end
+
+    if op == "+" then
+      mode = bor(mode, bits)
+    elseif op == "-" then
+      mode = band(mode, bnot(bits))
+    else -- "="
+      mode = bor(band(mode, bnot(clear)), bits)
+    end
+  end
+  return mode
+end
+
 A.chmod = function(buf)
   local st, list = states[buf], targets(buf)
   if #list == 0 then return end
-  vim.ui.input({ prompt = "chmod (octal): " }, function(s)
-    local mode = s and tonumber(s, 8)
-    if not mode then return end
-    for _, e in ipairs(list) do
-      local ok, err = uv.fs_chmod(join(st.dir, e.name), mode)
-      if not ok then notify(e.name .. ": " .. tostring(err), ERROR) end
+  if #list > 1 then
+    notify("chmod: select a single file", vim.log.levels.WARN)
+    return
+  end
+
+  local entry = list[1]
+  local path = join(st.dir, entry.name)
+  local stat = uv.fs_stat(path)
+  if not stat then
+    notify(entry.name .. ": cannot stat", ERROR)
+    return
+  end
+  local cur = band(stat.mode, 4095) -- 0o7777
+
+  vim.ui.input({
+    prompt = string.format("Change mode of %s (%o) to: ", entry.name, cur),
+  }, function(s)
+    if not s then return end
+    local mode = parse_mode(s, cur, stat.type == "directory")
+    if not mode then
+      notify("chmod: invalid mode '" .. s .. "'", ERROR)
+      return
     end
+    local ok, err = uv.fs_chmod(path, mode)
+    if not ok then notify(entry.name .. ": " .. tostring(err), ERROR) end
     render(buf)
   end)
 end
