@@ -1,0 +1,37 @@
+* Dired.lua
+
+This is an Alpha!
+Do not use this plugin! It's super buggy, very unstable, and basically just works for my needs at the moment (and even for that it's working pretty badly). If you wanna test it, go ahead and report any bugs you encounter, but don't use it as your main File Explorer.
+
+** Install
+
+#+BEGIN_SRC lua
+  vim.pack.add({ "https://github.com/offGustavo/dired.lua" })
+#+END_SRC
+
+Disable =netrw= and =nvim_dir_plugin=
+
+#+BEGIN_SRC lua
+  vim.g.loaded_netrw = true
+  vim.g.loaded_nvim_dir_plugin = true
+#+END_SRC
+
+Default keybinds
+
+#+BEGIN_SRC lua
+  --- Default keys inside a Dired buffer (evil-collection flavoured, all remappable):
+  ---   <CR> f  visit file / enter dir      o   visit in other window
+  ---   ^ -     parent directory            gr  revert (refresh)
+  ---   s       toggle sort name <-> mtime  gh  toggle dotfiles
+  ---   m u     mark / unmark (+ move down) U   unmark all        t  toggle marks
+  ---   d x     flag for deletion / execute %m  mark by regex     %d flag by regex
+  ---   D       delete (marked or current)  R   rename/move       C  copy
+  ---   +       make directory              N   new empty file
+  ---   =       chmod (octal or symbolic)   !   shell command ({} = files, else appended)
+  ---   X       open with system app        yy  yank name         Y  yank full path
+  ---   <C-x><C-q> / gW   wdired: edit names like text, :w or <C-c><C-c> applies,
+  ---                     <C-c><C-k> aborts. Names may contain "/" to move files.
+  ---   q       quit
+  --- Marks/flags apply to the visual selection too. R/C/D act on '*' marks if any,
+  --- otherwise on the file under the cursor (or the visual range).
+#+END_SRC
