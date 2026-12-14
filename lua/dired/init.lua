@@ -1088,9 +1088,9 @@ function M.open(dir, name)
 	local was_current = api.nvim_get_current_buf() == buf
 	api.nvim_set_current_buf(buf) -- BufEnter renders
 
-  -- HACK: Disable foldmethod for dired buffers
-  local win = api.nvim_get_current_win()
-  vim.wo[win].foldmethod = "syntax" 
+	-- HACK: Disable foldmethod for dired buffers
+	local win = api.nvim_get_current_win()
+	vim.wo[win].foldmethod = "syntax"
 
 	if was_current then
 		render(buf)
