@@ -779,19 +779,7 @@ A.yank_path = function(buf)
 end
 
 A.quit = function(buf)
-	if #api.nvim_tabpage_list_wins(0) > 1 then
-		api.nvim_win_close(0, false)
-	else
-		local alt = fn.bufnr("#")
-		if alt > 0 and alt ~= buf and api.nvim_buf_is_valid(alt) then
-			api.nvim_set_current_buf(alt)
-		else
-			vim.cmd("enew")
-		end
-	end
-	if api.nvim_buf_is_valid(buf) and fn.bufwinid(buf) == -1 then
-		pcall(api.nvim_buf_delete, buf, { force = true })
-	end
+	api.nvim_buf_delete(buf or 0, { force = true })
 end
 
 ---------------------------------------------------------------------------
