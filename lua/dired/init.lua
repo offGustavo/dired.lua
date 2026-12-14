@@ -956,7 +956,12 @@ local function new_buffer(dir, name)
 		wdired = false,
 	}
 	local bo = vim.bo[buf]
-	bo.buftype, bo.swapfile, bo.bufhidden, bo.filetype, bo.modifiable = "acwrite", false, "hide", "dired", false
+	bo.buftype = "acwrite"
+	bo.swapfile = false
+	bo.bufhidden = "hide"
+	bo.filetype = "dired"
+	bo.modifiable = false
+	bo.foldmethod = "syntax" -- HACK: Disable foldmethod for dired buffers
 
 	map_normal(buf)
 
