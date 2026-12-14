@@ -35,7 +35,8 @@ M.config = {
 	show_hidden = true,
 	group_dirs = true,
 	sort = "name", -- "name" | "time"
-	hijack_netrw = true, -- `nvim some/dir` and `:e some/dir` open Dired
+-- TASK(20261214-003612): Make this hijack nvim_dir
+	hijack_netrw = true, -- `nvim some/dir` and `:e some/dir` open Dired 
 	keys = {
 		["<CR>"] = "visit",
 		f = "visit",
