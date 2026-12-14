@@ -16,7 +16,7 @@
 ---   d x     flag for deletion / execute %m  mark by regex     %d flag by regex
 ---   D       delete (marked or current)  R   rename/move       C  copy
 ---   +       make directory              N   new empty file
----   M       chmod (octal)               !   shell command ({} = files, else appended)
+---   =       chmod (octal or symbolic)   !   shell command ({} = files, else appended)
 ---   X       open with system app        yy  yank name         Y  yank full path
 ---   <C-x><C-q> / gW   wdired: edit names like text, :w or <C-c><C-c> applies,
 ---                     <C-c><C-k> aborts. Names may contain "/" to move files.
@@ -58,13 +58,13 @@ M.config = {
 		C = "copy",
 		["+"] = "mkdir",
 		N = "touch",
-		['='] = "chmod",
+		["="] = "chmod",
 		-- M = "chmod",
 		["!"] = "shell",
 		X = "open_external",
 		yy = "yank_name",
 		Y = "yank_path",
-		q = "quit",
+		gq = "quit",
 		["<C-x><C-q>"] = "wdired",
 		gW = "wdired",
 		i = "wdired",
