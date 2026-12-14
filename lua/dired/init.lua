@@ -996,7 +996,7 @@ function M.open(dir, name)
 		return notify("not a directory: " .. dir, ERROR)
 	end
 
-	local bname = "dired://" .. dir
+	local bname = "dired://" .. dir .. "/"
 	local buf = find_buf(bname) or new_buffer(dir, bname)
 	local was_current = api.nvim_get_current_buf() == buf
 	api.nvim_set_current_buf(buf) -- BufEnter renders
