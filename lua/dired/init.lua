@@ -7,6 +7,10 @@
 ---
 --- Commands:  :Dired [dir]   :DiredJump
 ---
+--- Layout (canola/oil style): the buffer text is ONLY the file names. Mark,
+--- permissions, owner, group, size and date are inline virtual text, so the
+--- cursor can never enter them, and wdired can only ever edit names.
+---
 --- TASK(20261116-220017): Make this be autogen and updated with the current keybinds
 --- Default keys inside a Dired buffer (evil-collection flavoured, all remappable):
 ---   <CR> f  visit file / enter dir      o   visit in other window
@@ -24,7 +28,7 @@
 --- Marks/flags apply to the visual selection too. R/C/D act on '*' marks if any,
 --- otherwise on the file under the cursor (or the visual range).
 
-local api, fn, fs = vim.api, vim.fn, vim.fs
+local vim, api, fn, fs = vim, vim.api, vim.fn, vim.fs
 local uv = vim.uv or vim.loop
 local bit = require("bit")
 local band, bor, bnot = bit.band, bit.bor, bit.bnot
@@ -80,11 +84,8 @@ local states = {} -- [bufnr] = { dir, entries, marks, sort, hidden, wdired, mapp
 local is_win = fn.has("win32") == 1
 local case_insensitive = is_win or fn.has("mac") == 1
 local ERROR = vim.log.levels.ERROR
-
--- Fixed-width column block in front of every name: "m perms      size date  "
--- This is what makes wdired trivial: the name always starts at byte PREFIX.
-local FMT = "%s %s %8s %s "
-local PREFIX = 1 + 1 + 10 + 1 + 8 + 1 + 16 + 1
+local WARN = vim.log.levels.WARN
+local INFO = vim.log.levels.INFO
 
 ---------------------------------------------------------------------------
 -- helpers
@@ -92,8 +93,7 @@ local PREFIX = 1 + 1 + 10 + 1 + 8 + 1 + 16 + 1
 
 local function notify(msg, level)
 	-- TASK(20261116-220104): change this to [INFO] Dired: <msg>
-	-- vim.notify("dired: " .. msg, level or vim.log.levels.INFO)
-	return
+	return vim.notify(string.format("[%s] Dired: %s", level, msg), level or vim.log.levels.INFO)
 end
 
 local function join(a, b)
@@ -124,6 +124,33 @@ local function modestr(e)
 	return table.concat(out)
 end
 
+-- uid/gid -> name, read once from /etc/passwd and /etc/group
+local id_cache = {}
+local function load_ids(path)
+	local t = {}
+	local f = io.open(path, "r")
+	if f then
+		for l in f:lines() do
+			local n, id = l:match("^([^:]*):[^:]*:(%d+):")
+			if n then
+				t[tonumber(id)] = n
+			end
+		end
+		f:close()
+	end
+	return t
+end
+
+local function id_name(kind, id)
+	if not id then
+		return "-"
+	end
+	if not id_cache[kind] then
+		id_cache[kind] = is_win and {} or load_ids(kind == "user" and "/etc/passwd" or "/etc/group")
+	end
+	return id_cache[kind][id] or tostring(id)
+end
+
 local function read_dir(st)
 	local h, err = uv.fs_scandir(st.dir)
 	if not h then
@@ -146,6 +173,8 @@ local function read_dir(st)
 				size = l.size or 0,
 				mtime = l.mtime and l.mtime.sec or 0,
 				mode = l.mode or 0,
+				uid = l.uid,
+				gid = l.gid,
 			}
 		end
 	end
@@ -243,13 +272,52 @@ local function define_hl()
 	end
 end
 
+--- Repaint one entry (buffer line `i`, 1-based entry index): the inline virtual
+--- text (mark + metadata) and the name highlight. No buffer text is touched.
+local function paint(buf, i)
+	local st = states[buf]
+	local e = st.entries[i]
+	if not e then
+		return
+	end
+	local m = st.marks[e.name]
+	local name_hl = (m == "D" and "DiredFlagged")
+		or (e.type == "link" and "DiredSymlink")
+		or (e.is_dir and "DiredDir")
+		or nil
+
+	local chunks = {
+		{ m or " ", m == "D" and "DiredFlagged" or "DiredMark" },
+		{ " " },
+		{ e.meta, "DiredMeta" },
+	}
+	api.nvim_buf_clear_namespace(buf, ns, i, i + 1)
+	api.nvim_buf_set_extmark(buf, ns, i, 0, {
+		virt_text = chunks,
+		virt_text_pos = "inline",
+		right_gravity = false,
+		end_col = #e.name,
+		hl_group = name_hl,
+	})
+end
+
 local function draw(buf)
 	local st = states[buf]
 	local lines = { "  " .. st.dir .. ":" }
+
+	-- column widths for this directory
+	local wo, wg = 1, 1
+	for _, e in ipairs(st.entries) do
+		e.owner, e.group = id_name("user", e.uid), id_name("group", e.gid)
+		wo, wg = math.max(wo, #e.owner), math.max(wg, #e.group)
+	end
+
 	for _, e in ipairs(st.entries) do
 		local date = os.date("%Y-%m-%d %H:%M", e.mtime) or string.rep(" ", 16)
 		local size = e.is_dir and "-" or human(e.size)
-		lines[#lines + 1] = FMT:format(st.marks[e.name] or " ", modestr(e), size, date) .. e.name
+		-- cached so marking never recomputes it
+		e.meta = ("%s %-" .. wo .. "s %-" .. wg .. "s %8s %s "):format(modestr(e), e.owner, e.group, size, date)
+		lines[#lines + 1] = e.name -- the ONLY real text on the line
 	end
 
 	local win = fn.bufwinid(buf)
@@ -264,22 +332,15 @@ local function draw(buf)
 
 	api.nvim_buf_clear_namespace(buf, ns, 0, -1)
 	api.nvim_buf_set_extmark(buf, ns, 0, 0, { end_col = #lines[1], hl_group = "DiredHeader" })
-	for i, e in ipairs(st.entries) do
-		local m, line = st.marks[e.name], lines[i + 1]
-		api.nvim_buf_set_extmark(buf, ns, i, 2, { end_col = PREFIX, hl_group = "DiredMeta" })
-		if m then
-			api.nvim_buf_set_extmark(buf, ns, i, 0, {
-				end_col = 1,
-				hl_group = m == "D" and "DiredFlagged" or "DiredMark",
-			})
-		end
-		local hl = (m == "D" and "DiredFlagged")
-			or (e.type == "link" and "DiredSymlink")
-			or (e.is_dir and "DiredDir")
-			or nil
-		if hl then
-			api.nvim_buf_set_extmark(buf, ns, i, PREFIX, { end_col = #line, hl_group = hl })
-		end
+	for i = 1, #st.entries do
+		paint(buf, i)
+	end
+end
+
+--- Marks are virtual: no buffer text changes at all, just repaint the rows.
+local function update_marks(buf, idxs)
+	for _, i in ipairs(idxs) do
+		paint(buf, i)
 	end
 end
 
@@ -338,7 +399,7 @@ local function goto_name(buf, name)
 	end
 	for i, e in ipairs(states[buf].entries) do
 		if e.name == name then
-			api.nvim_win_set_cursor(win, { i + 1, PREFIX })
+			api.nvim_win_set_cursor(win, { i + 1, 0 })
 			return
 		end
 	end
@@ -449,13 +510,15 @@ end
 local function set_mark(buf, ch)
 	local st = states[buf]
 	local a, b, visual = range()
+	local idxs = {}
 	for l = a, b do
 		local e = st.entries[l - 1]
 		if e then
 			st.marks[e.name] = ch
+			idxs[#idxs + 1] = l - 1
 		end
 	end
-	draw(buf)
+	update_marks(buf, idxs)
 	if not visual then
 		api.nvim_win_set_cursor(0, { math.min(b + 1, #st.entries + 1), api.nvim_win_get_cursor(0)[2] })
 	end
@@ -470,20 +533,30 @@ end
 A.flag = function(buf)
 	set_mark(buf, "D")
 end
+
 A.unmark_all = function(buf)
-	states[buf].marks = {}
-	draw(buf)
-end
-A.toggle_marks = function(buf)
-	local st = states[buf]
-	for _, e in ipairs(st.entries) do
-		if st.marks[e.name] == "*" then
-			st.marks[e.name] = nil
-		elseif not st.marks[e.name] then
-			st.marks[e.name] = "*"
+	local st, idxs = states[buf], {}
+	for i, e in ipairs(st.entries) do
+		if st.marks[e.name] then
+			idxs[#idxs + 1] = i
 		end
 	end
-	draw(buf)
+	st.marks = {}
+	update_marks(buf, idxs)
+end
+
+A.toggle_marks = function(buf)
+	local st, idxs = states[buf], {}
+	for i, e in ipairs(st.entries) do
+		if st.marks[e.name] == "*" then
+			st.marks[e.name] = nil
+			idxs[#idxs + 1] = i
+		elseif not st.marks[e.name] then
+			st.marks[e.name] = "*"
+			idxs[#idxs + 1] = i
+		end
+	end
+	update_marks(buf, idxs)
 end
 
 local function mark_by_regex(buf, ch)
@@ -495,14 +568,15 @@ local function mark_by_regex(buf, ch)
 		if not ok then
 			return notify("bad regex: " .. re, ERROR)
 		end
-		local st, n = states[buf], 0
-		for _, e in ipairs(st.entries) do
+		local st, n, idxs = states[buf], 0, {}
+		for i, e in ipairs(st.entries) do
 			if rx:match_str(e.name) then
 				st.marks[e.name] = ch
+				idxs[#idxs + 1] = i
 				n = n + 1
 			end
 		end
-		draw(buf)
+		update_marks(buf, idxs)
 		notify(n .. " file(s) matched")
 	end)
 end
@@ -640,88 +714,101 @@ A.touch = function(buf)
 	end)
 end
 
-
 -- permission bits per class
 local CLASS = {
-  u = { r = 256, w = 128, x = 64, special = 2048, all = 448 }, -- setuid
-  g = { r = 32,  w = 16,  x = 8,  special = 1024, all = 56  }, -- setgid
-  o = { r = 4,   w = 2,   x = 1,  special = 512,  all = 7   }, -- sticky
+	u = { r = 256, w = 128, x = 64, special = 2048, all = 448 }, -- setuid
+	g = { r = 32, w = 16, x = 8, special = 1024, all = 56 }, -- setgid
+	o = { r = 4, w = 2, x = 1, special = 512, all = 7 }, -- sticky
 }
 
 -- Parse an octal ("755") or symbolic ("+x", "u+x,g-w", "a=rx") mode.
 -- `cur` is the current permission bits, `is_dir` is used for the "X" flag.
 local function parse_mode(s, cur, is_dir)
-  s = vim.trim(s or "")
-  if s == "" then return nil end
-  if s:match("^[0-7]+$") then return tonumber(s, 8) end
+	s = vim.trim(s or "")
+	if s == "" then
+		return nil
+	end
+	if s:match("^[0-7]+$") then
+		return tonumber(s, 8)
+	end
 
-  local mode = cur
-  for clause in s:gmatch("[^,]+") do
-    local who, op, perms = clause:match("^([ugoa]*)([-+=])([rwxXst]*)$")
-    if not op then return nil end
-    if who == "" or who:find("a") then who = "ugo" end
+	local mode = cur
+	for clause in s:gmatch("[^,]+") do
+		local who, op, perms = clause:match("^([ugoa]*)([-+=])([rwxXst]*)$")
+		if not op then
+			return nil
+		end
+		if who == "" or who:find("a") then
+			who = "ugo"
+		end
 
-    local had_exec = band(cur, 73) ~= 0 -- any x bit set (64+8+1)
-    local bits, clear = 0, 0
-    for c in who:gmatch(".") do
-      local cl = CLASS[c]
-      clear = bor(clear, cl.all, cl.special)
-      for p in perms:gmatch(".") do
-        if p == "r" or p == "w" then
-          bits = bor(bits, cl[p])
-        elseif p == "x" then
-          bits = bor(bits, cl.x)
-        elseif p == "X" and (is_dir or had_exec) then
-          bits = bor(bits, cl.x)
-        elseif p == "s" and c ~= "o" then
-          bits = bor(bits, cl.special)
-        elseif p == "t" and c == "o" then
-          bits = bor(bits, cl.special)
-        end
-      end
-    end
+		local had_exec = band(cur, 73) ~= 0 -- any x bit set (64+8+1)
+		local bits, clear = 0, 0
+		for c in who:gmatch(".") do
+			local cl = CLASS[c]
+			clear = bor(clear, cl.all, cl.special)
+			for p in perms:gmatch(".") do
+				if p == "r" or p == "w" then
+					bits = bor(bits, cl[p])
+				elseif p == "x" then
+					bits = bor(bits, cl.x)
+				elseif p == "X" and (is_dir or had_exec) then
+					bits = bor(bits, cl.x)
+				elseif p == "s" and c ~= "o" then
+					bits = bor(bits, cl.special)
+				elseif p == "t" and c == "o" then
+					bits = bor(bits, cl.special)
+				end
+			end
+		end
 
-    if op == "+" then
-      mode = bor(mode, bits)
-    elseif op == "-" then
-      mode = band(mode, bnot(bits))
-    else -- "="
-      mode = bor(band(mode, bnot(clear)), bits)
-    end
-  end
-  return mode
+		if op == "+" then
+			mode = bor(mode, bits)
+		elseif op == "-" then
+			mode = band(mode, bnot(bits))
+		else -- "="
+			mode = bor(band(mode, bnot(clear)), bits)
+		end
+	end
+	return mode
 end
 
 A.chmod = function(buf)
-  local st, list = states[buf], targets(buf)
-  if #list == 0 then return end
-  if #list > 1 then
-    notify("chmod: select a single file", vim.log.levels.WARN)
-    return
-  end
+	local st, list = states[buf], targets(buf)
+	if #list == 0 then
+		return
+	end
+	if #list > 1 then
+		notify("chmod: select a single file", vim.log.levels.WARN)
+		return
+	end
 
-  local entry = list[1]
-  local path = join(st.dir, entry.name)
-  local stat = uv.fs_stat(path)
-  if not stat then
-    notify(entry.name .. ": cannot stat", ERROR)
-    return
-  end
-  local cur = band(stat.mode, 4095) -- 0o7777
+	local entry = list[1]
+	local path = join(st.dir, entry.name)
+	local stat = uv.fs_stat(path)
+	if not stat then
+		notify(entry.name .. ": cannot stat", ERROR)
+		return
+	end
+	local cur = band(stat.mode, 4095) -- 0o7777
 
-  vim.ui.input({
-    prompt = string.format("Change mode of %s (%o) to: ", entry.name, cur),
-  }, function(s)
-    if not s then return end
-    local mode = parse_mode(s, cur, stat.type == "directory")
-    if not mode then
-      notify("chmod: invalid mode '" .. s .. "'", ERROR)
-      return
-    end
-    local ok, err = uv.fs_chmod(path, mode)
-    if not ok then notify(entry.name .. ": " .. tostring(err), ERROR) end
-    render(buf)
-  end)
+	vim.ui.input({
+		prompt = string.format("Change mode of %s (%o) to: ", entry.name, cur),
+	}, function(s)
+		if not s then
+			return
+		end
+		local mode = parse_mode(s, cur, stat.type == "directory")
+		if not mode then
+			notify("chmod: invalid mode '" .. s .. "'", ERROR)
+			return
+		end
+		local ok, err = uv.fs_chmod(path, mode)
+		if not ok then
+			notify(entry.name .. ": " .. tostring(err), ERROR)
+		end
+		render(buf)
+	end)
 end
 
 A.shell = function(buf)
@@ -860,7 +947,7 @@ wdired_commit = function(buf)
 
 	local plan, sources = {}, {}
 	for i, e in ipairs(st.entries) do
-		local new = lines[i]:sub(PREFIX + 1)
+		local new = lines[i] -- the whole line is the name now
 		if new ~= e.name then
 			if new == "" then
 				return notify("line " .. (i + 1) .. ": empty file name", ERROR)
