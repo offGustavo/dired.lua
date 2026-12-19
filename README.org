@@ -3,35 +3,106 @@
 This is an Alpha!
 Do not use this plugin! It's super buggy, very unstable, and basically just works for my needs at the moment (and even for that it's working pretty badly). If you wanna test it, go ahead and report any bugs you encounter, but don't use it as your main File Explorer.
 
+Emacs Dired (with wdired) for Neovim. Every line is plain text laid out like
+=ls -l=:
+
+#+BEGIN_SRC text
+1     /home/me/project:
+2   * drwxr-xr-x me users    - 2026-12-19 10:00 lua
+3   D -rw-r--r-- me users 1.2K 2026-12-19 10:00 old.txt
+4   lrwxrwxrwx me users    5 2026-12-19 10:00 link -> a.txt
+#+END_SRC
+
+The first column holds the mark (=*= marked, =D= flagged for deletion). In
+wdired (=C-x C-q=) the whole buffer is editable. When you commit:
+
+- a changed name renames the file (a name with =/= moves it),
+- a changed permission string (e.g. =-rw-r--r--= to =-rwxr-xr-x=) runs chmod,
+- a changed symlink target (after =->=) relinks it.
+
 ** Install
 
 #+BEGIN_SRC lua
   vim.pack.add({ "https://github.com/offGustavo/dired.lua" })
+  require("dired").setup()
 #+END_SRC
 
-Disable =netrw= and =nvim_dir_plugin=
+With =hijack_netrw = true= (the default), =setup()= turns off =netrw= and the
+builtin =nvim.dir= listing, so =:e some/dir= and =nvim some/dir= open Dired.
+
+** Configuration
 
 #+BEGIN_SRC lua
-  vim.g.loaded_netrw = true
-  vim.g.loaded_nvim_dir_plugin = true
+  require("dired").setup({
+    show_hidden = true,
+    group_dirs = true,
+    sort = "name", -- "name" | "time"
+    details = true,
+    hijack_netrw = true,
+    keys = {
+      gr = false,              -- disable a default
+      g = "revert",            -- remap
+      N = "create_file",       -- bind an action that has no default key
+      gh = "toggle_hidden",
+    },
+    wdired_keys = { ZZ = "commit", ZQ = "abort" },
+  })
 #+END_SRC
 
-Default keybinds
+** Keybinds
 
-#+BEGIN_SRC lua
-  --- Default keys inside a Dired buffer (evil-collection flavoured, all remappable):
-  ---   <CR> f  visit file / enter dir      o   visit in other window
-  ---   ^ -     parent directory            gr  revert (refresh)
-  ---   s       toggle sort name <-> mtime  gh  toggle dotfiles
-  ---   m u     mark / unmark (+ move down) U   unmark all        t  toggle marks
-  ---   d x     flag for deletion / execute %m  mark by regex     %d flag by regex
-  ---   D       delete (marked or current)  R   rename/move       C  copy
-  ---   +       make directory              N   new empty file
-  ---   =       chmod (octal or symbolic)   !   shell command ({} = files, else appended)
-  ---   X       open with system app        yy  yank name         Y  yank full path
-  ---   <C-x><C-q> / gW   wdired: edit names like text, :w or <C-c><C-c> applies,
-  ---                     <C-c><C-k> aborts. Names may contain "/" to move files.
-  ---   gq      quit
-  --- Marks/flags apply to the visual selection too. R/C/D act on '*' marks if any,
-  --- otherwise on the file under the cursor (or the visual range).
+These are the Emacs dired defaults. Keys that would shadow core Vim motions
+(=h j k l w b n p v g G SPC C-o=) are left to Vim: =g= (revert) moves to =gr=
+and =w= (copy file name) moves to =gw=. Generated with =make docs=:
+
+#+NAME: keybinds
+#+BEGIN_SRC text
+Dired (R/C/S/H/D/M/O/T/! act on '*' marks, else the cursor line or visual range):
+  <CR> e f               Visit file or directory
+  o                      Visit in other window
+  ^                      Parent directory
+  gr                     Re-read directory
+  s                      Toggle sort by name/date
+  (                      Show/hide details
+  <                      Previous directory line
+  >                      Next directory line
+  m                      Mark
+  u                      Unmark
+  <BS>                   Move up and unmark
+  *! U                   Unmark all
+  *t t                   Toggle marks
+  **                     Mark executables
+  */                     Mark directories
+  *@                     Mark symlinks
+  %m *%                  Mark files matching regexp
+  d                      Flag for deletion
+  %d                     Flag files matching regexp
+  ~                      Flag backup files (~)
+  #                      Flag auto-save files (#...#)
+  x                      Delete flagged files
+  D                      Delete
+  R                      Rename (to directory or new name)
+  C                      Copy (to directory or new name)
+  S                      Symlink (to directory or new name)
+  H                      Hardlink (to directory or new name)
+  %R                     Rename marked files by regexp
+  %C                     Copy marked files by regexp
+  +                      Create directory
+  M                      Change mode (755, u+x,go-w, ...)
+  O                      Change owner
+  T                      Set modification time to now
+  ! X                    Shell command on files
+  &                      Async shell command on files
+  =                      Diff file with another
+  W                      Open with system app
+  gw                     Copy file name ([count]: absolute path)
+  q                      Quit
+  ?                      Show keybinds
+  <C-x><C-q>             Edit names/permissions as text (wdired)
+  unbound: toggle_hidden, create_file, chgrp
+
+wdired (edit names, permissions and symlink targets):
+  <C-c><C-c> <C-x><C-s>  Apply changes
+  <C-c><C-k> <C-c><Esc>  Discard changes
+  :w                     Apply changes
 #+END_SRC

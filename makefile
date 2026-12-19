@@ -1,5 +1,4 @@
-.PHONY: test
-.PHONY: compare
+.PHONY: test compare diff sync docs
 
 # NOTE: kitty is hardcoded here
 test:
@@ -11,5 +10,8 @@ compare:
 diff:
 	diff --color=always ./lua/dired/* ~/.config/nvim/lua/dired/*
 
-sync: 
+sync:
 	cp -r ./lua/dired/* ~/.config/nvim/lua/dired/
+
+docs:
+	nvim --headless --clean -l scripts/gendoc.lua
