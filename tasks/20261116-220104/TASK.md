@@ -1,6 +1,6 @@
 # change this to [INFO] Dired: <msg>
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 100
 - TAGS:
 
