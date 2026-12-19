@@ -53,56 +53,59 @@ builtin =nvim.dir= listing, so =:e some/dir= and =nvim some/dir= open Dired.
 
 These are the Emacs dired defaults. Keys that would shadow core Vim motions
 (=h j k l w b n p v g G SPC C-o=) are left to Vim: =g= (revert) moves to =gr=
-and =w= (copy file name) moves to =gw=. Generated with =make docs=:
+and =w= (copy file name) moves to =gw=. Press =?= in a Dired buffer to see them,
+and =:help dired= for the full documentation.
 
 #+NAME: keybinds
 #+BEGIN_SRC text
-Dired (R/C/S/H/D/M/O/T/! act on '*' marks, else the cursor line or visual range):
-  <CR> e f               Visit file or directory
-  o                      Visit in other window
-  ^                      Parent directory
-  gr                     Re-read directory
-  s                      Toggle sort by name/date
-  (                      Show/hide details
-  <                      Previous directory line
-  >                      Next directory line
-  m                      Mark
-  u                      Unmark
-  <BS>                   Move up and unmark
-  *! U                   Unmark all
-  *t t                   Toggle marks
-  **                     Mark executables
-  */                     Mark directories
-  *@                     Mark symlinks
-  %m *%                  Mark files matching regexp
-  d                      Flag for deletion
-  %d                     Flag files matching regexp
-  ~                      Flag backup files (~)
-  #                      Flag auto-save files (#...#)
-  x                      Delete flagged files
-  D                      Delete
-  R                      Rename (to directory or new name)
-  C                      Copy (to directory or new name)
-  S                      Symlink (to directory or new name)
-  H                      Hardlink (to directory or new name)
-  %R                     Rename marked files by regexp
-  %C                     Copy marked files by regexp
-  +                      Create directory
-  M                      Change mode (755, u+x,go-w, ...)
-  O                      Change owner
-  T                      Set modification time to now
-  ! X                    Shell command on files
-  &                      Async shell command on files
-  =                      Diff file with another
-  W                      Open with system app
-  gw                     Copy file name ([count]: absolute path)
-  q                      Quit
-  ?                      Show keybinds
-  <C-x><C-q>             Edit names/permissions as text (wdired)
-  unbound: toggle_hidden, create_file, chgrp
+Dired:
+  <CR> e f    Visit file or directory                  find_file
+  o           Visit in other window                    find_file_other_window
+  ^           Parent directory                         up_directory
+  gr          Re-read directory                        revert
+  s           Toggle sort by name/date                 sort
+  (           Show/hide details                        toggle_details
+  (none)      Show/hide dotfiles                       toggle_hidden
+  <           Previous directory line                  prev_dirline
+  >           Next directory line                      next_dirline
+  m           Mark                                     mark
+  u           Unmark                                   unmark
+  <BS>        Move up and unmark                       unmark_backward
+  *! U        Unmark all                               unmark_all
+  *t t        Toggle marks                             toggle_marks
+  **          Mark executables                         mark_executables
+  */          Mark directories                         mark_directories
+  *@          Mark symlinks                            mark_symlinks
+  %m *%       Mark files matching regexp               mark_regex
+  d           Flag for deletion                        flag
+  %d          Flag files matching regexp               flag_regex
+  ~           Flag backup files (~)                    flag_backups
+  #           Flag auto-save files (#...#)             flag_autosaves
+  x           Delete flagged files                     execute
+  D           Delete                                   delete
+  R           Rename (to directory or new name)        rename
+  C           Copy (to directory or new name)          copy
+  S           Symlink (to directory or new name)       symlink
+  H           Hardlink (to directory or new name)      hardlink
+  %R          Rename marked files by regexp            rename_regex
+  %C          Copy marked files by regexp              copy_regex
+  +           Create directory                         mkdir
+  (none)      Create empty file                        create_file
+  M           Change mode (755, u+x,go-w, ...)         chmod
+  O           Change owner                             chown
+  (none)      Change group                             chgrp
+  T           Set modification time to now             touch
+  ! X         Shell command on files                   shell
+  &           Async shell command on files             async_shell
+  =           Diff file with another                   diff
+  W           Open with system app                     open_external
+  gw          Copy file name ([count]: absolute path)  copy_filename
+  q           Quit                                     quit
+  ?           Show keybinds                            help
+  <C-x><C-q>  Edit names/permissions as text (wdired)  wdired
 
-wdired (edit names, permissions and symlink targets):
-  <C-c><C-c> <C-x><C-s>  Apply changes
-  <C-c><C-k> <C-c><Esc>  Discard changes
+wdired:
+  <C-c><C-c> <C-x><C-s>  Apply changes    commit
+  <C-c><C-k> <C-c><Esc>  Discard changes  abort
   :w                     Apply changes
 #+END_SRC

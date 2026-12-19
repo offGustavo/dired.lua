@@ -1,6 +1,8 @@
--- Regenerate the keybind block of README.org from the defaults in lua/dired.
--- Usage: make docs
-vim.opt.rtp:prepend(".")
+-- Generate doc/dired.txt (vimdoc) with mini.doc and sync the keybinds block of
+-- README.org. Run with `make docs`; mini.doc sources this file by convention.
+require("mini.doc").generate({ "lua/dired/init.lua" }, "doc/dired.txt")
+
+-- README.org: replace the source block right after `#+NAME: keybinds`
 local doc = require("dired").keymap_doc()
 local out, skipping = {}, false
 for _, l in ipairs(vim.fn.readfile("README.org")) do

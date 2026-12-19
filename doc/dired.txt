@@ -1,0 +1,257 @@
+*dired.txt*  Emacs Dired (with wdired) for Neovim
+*dired.lua* *dired*
+
+Pure Lua, no dependencies, Neovim >= 0.10.
+
+Every line of a Dired buffer is plain text, laid out like `ls -l` in Emacs:
+>text
+    /home/me/project:
+  * drwxr-xr-x me users    - 2026-12-19 10:00 lua
+  D -rw-r--r-- me users 1.2K 2026-12-19 10:00 old.txt
+    lrwxrwxrwx me users    5 2026-12-19 10:00 link -> a.txt
+<
+The first column is the mark: `*` marked, `D` flagged for deletion.
+Directory buffers are named `dired:///path/to/dir/` and re-read every time
+they are entered.
+
+# Setup ~
+>lua
+  require("dired").setup() -- see |dired.config| for the options
+  vim.keymap.set("n", "<C-x><C-j>", "<Cmd>DiredJump<CR>")
+<
+With `hijack_netrw` (the default) |dired.setup()| stops netrw and the
+builtin `nvim.dir` listing, so `:edit some/dir` and `nvim some/dir` open
+Dired.
+
+# Commands ~
+
+*:Dired*  [dir]  Open Dired on [dir] (default: current directory).
+*:DiredJump*     Open the directory of the current file with the cursor
+                 on it (Emacs `dired-jump`).
+
+# Contents ~
+
+  Keybinds .................................................. |dired-keybinds|
+  wdired ...................................................... |dired-wdired|
+  Highlight groups ........................................ |dired-highlights|
+  Options ..................................................... |dired.config|
+  Lua API .................................................... |dired.setup()|
+------------------------------------------------------------------------------
+                                                                *dired-keybinds*
+Default keybinds follow Emacs dired. Keys that would shadow core Vim
+motions (`h j k l w b n p v g G <Space> <C-o>`) are left to Vim: Emacs `g`
+(revert) is `gr` and Emacs `w` (copy file name) is `gw`.
+
+File operations (rename, copy, delete, chmod, shell, ...) act on the
+`*`-marked files if there are any, else on the file under the cursor, or
+on the Visual selection.
+
+Every key is configurable through `keys` in |dired.config|, using the
+action names of the last column. Actions without a default key show
+`(none)`.
+
+>text
+  <CR> e f    Visit file or directory                  find_file
+  o           Visit in other window                    find_file_other_window
+  ^           Parent directory                         up_directory
+  gr          Re-read directory                        revert
+  s           Toggle sort by name/date                 sort
+  (           Show/hide details                        toggle_details
+  (none)      Show/hide dotfiles                       toggle_hidden
+  <           Previous directory line                  prev_dirline
+  >           Next directory line                      next_dirline
+  m           Mark                                     mark
+  u           Unmark                                   unmark
+  <BS>        Move up and unmark                       unmark_backward
+  *! U        Unmark all                               unmark_all
+  *t t        Toggle marks                             toggle_marks
+  **          Mark executables                         mark_executables
+  */          Mark directories                         mark_directories
+  *@          Mark symlinks                            mark_symlinks
+  %m *%       Mark files matching regexp               mark_regex
+  d           Flag for deletion                        flag
+  %d          Flag files matching regexp               flag_regex
+  ~           Flag backup files (~)                    flag_backups
+  #           Flag auto-save files (#...#)             flag_autosaves
+  x           Delete flagged files                     execute
+  D           Delete                                   delete
+  R           Rename (to directory or new name)        rename
+  C           Copy (to directory or new name)          copy
+  S           Symlink (to directory or new name)       symlink
+  H           Hardlink (to directory or new name)      hardlink
+  %R          Rename marked files by regexp            rename_regex
+  %C          Copy marked files by regexp              copy_regex
+  +           Create directory                         mkdir
+  (none)      Create empty file                        create_file
+  M           Change mode (755, u+x,go-w, ...)         chmod
+  O           Change owner                             chown
+  (none)      Change group                             chgrp
+  T           Set modification time to now             touch
+  ! X         Shell command on files                   shell
+  &           Async shell command on files             async_shell
+  =           Diff file with another                   diff
+  W           Open with system app                     open_external
+  gw          Copy file name ([count]: absolute path)  copy_filename
+  q           Quit                                     quit
+  ?           Show keybinds                            help
+  <C-x><C-q>  Edit names/permissions as text (wdired)  wdired
+<
+
+------------------------------------------------------------------------------
+                                                                  *dired-wdired*
+`C-x C-q` makes the whole buffer editable. When the changes are committed:
+
+- a changed name renames the file; a name with `/` moves it, creating the
+  missing directories. Swaps and cycles (`a` <-> `b`) work.
+- a changed permission string (`-rw-r--r--` -> `-rwxr-xr-x`, including
+  `s`, `S`, `t` and `T`) runs chmod.
+- a changed symlink target (the text after ` -> `) relinks the symlink.
+
+Everything is validated before the disk is touched. The number of lines
+must not change, and the mark, owner, group, size and date columns are
+ignored.
+
+Keys, configurable through `wdired_keys` in |dired.config|:
+
+>text
+  <C-c><C-c> <C-x><C-s>  Apply changes    commit
+  <C-c><C-k> <C-c><Esc>  Discard changes  abort
+  :w                     Apply changes
+<
+
+------------------------------------------------------------------------------
+                                                              *dired-highlights*
+All groups are linked by default, so colorschemes can override them.
+
+- `DiredHeader`  directory line (`Title`)
+- `DiredDir`     directory names (`Directory`)
+- `DiredSymlink` symlink names (`Keyword`)
+- `DiredMeta`    permissions, owner, group, size and date (`Comment`)
+- `DiredMark`    the mark column (`WarningMsg`)
+- `DiredMarked`  names of `*`-marked files (`WarningMsg`)
+- `DiredFlagged` mark and name of `D`-flagged files (`ErrorMsg`)
+
+------------------------------------------------------------------------------
+                                                                  *dired.config*
+                                 `dired.config`
+
+Options, merged into these defaults by |dired.setup()|.
+
+`keys` and `wdired_keys` map a {lhs} to an action name from
+|dired-keybinds| and |dired-wdired|. Set a {lhs} to `false` to disable it.
+Example: >lua
+  require("dired").setup({
+    keys = {
+      gr = false,          -- disable a default
+      g = "revert",        -- remap
+      N = "create_file",   -- bind an action without a default key
+      gh = "toggle_hidden",
+    },
+    wdired_keys = { ZZ = "commit", ZQ = "abort" },
+  })
+<
+Default values:
+>lua
+  {
+    show_hidden = true, -- list dotfiles
+    group_dirs = true, -- directories first
+    sort = "name", -- "name" | "time"
+    details = true, -- show permissions/owner/group/size/date
+    hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
+    -- lhs -> action name, see |dired-keybinds|
+    keys = {
+      ["<CR>"] = "find_file",
+      e = "find_file",
+      f = "find_file",
+      o = "find_file_other_window",
+      ["^"] = "up_directory",
+      gr = "revert", -- Emacs: g
+      s = "sort",
+      ["("] = "toggle_details",
+      ["<"] = "prev_dirline",
+      [">"] = "next_dirline",
+      m = "mark",
+      u = "unmark",
+      ["<BS>"] = "unmark_backward",
+      U = "unmark_all",
+      ["*!"] = "unmark_all",
+      t = "toggle_marks",
+      ["*t"] = "toggle_marks",
+      ["**"] = "mark_executables",
+      ["*/"] = "mark_directories",
+      ["*@"] = "mark_symlinks",
+      ["%m"] = "mark_regex",
+      ["*%"] = "mark_regex",
+      d = "flag",
+      ["%d"] = "flag_regex",
+      ["~"] = "flag_backups",
+      ["#"] = "flag_autosaves",
+      x = "execute",
+      D = "delete",
+      R = "rename",
+      C = "copy",
+      S = "symlink",
+      H = "hardlink",
+      ["%R"] = "rename_regex",
+      ["%C"] = "copy_regex",
+      ["+"] = "mkdir",
+      M = "chmod",
+      O = "chown",
+      T = "touch",
+      ["!"] = "shell",
+      X = "shell",
+      ["&"] = "async_shell",
+      ["="] = "diff",
+      W = "open_external",
+      gw = "copy_filename", -- Emacs: w
+      q = "quit",
+      ["?"] = "help",
+      ["<C-x><C-q>"] = "wdired",
+    },
+    wdired_keys = {
+      ["<C-c><C-c>"] = "commit",
+      ["<C-x><C-s>"] = "commit",
+      ["<C-c><C-k>"] = "abort",
+      ["<C-c><Esc>"] = "abort",
+    },
+  }
+<
+
+------------------------------------------------------------------------------
+                                                                 *dired.setup()*
+                             `dired.setup`({opts})
+
+Set up Dired: merge {opts} into |dired.config|, create |:Dired| and
+|:DiredJump|, define |dired-highlights| and hijack directory buffers.
+
+Parameters ~
+{opts} `(table|nil)` Options, see |dired.config|.
+
+------------------------------------------------------------------------------
+                                                                  *dired.open()*
+                          `dired.open`({dir}, {name})
+
+Open Dired in the current window.
+
+Parameters ~
+{dir} `(string|nil)` Directory to list. Default: current directory.
+{name} `(string|nil)` Entry to put the cursor on.
+
+------------------------------------------------------------------------------
+                                                                  *dired.jump()*
+                                 `dired.jump`()
+
+Open the directory of the current file with the cursor on it, like Emacs
+`dired-jump`. In a Dired buffer, go to the parent directory.
+
+------------------------------------------------------------------------------
+                                                            *dired.keymap_doc()*
+                              `dired.keymap_doc`()
+
+Keybinds of the current config, as shown by `?` in a Dired buffer.
+
+Return ~
+`(string[])` Lines of `keys  description  action`.
+
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

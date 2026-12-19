@@ -1,21 +1,83 @@
----@brief Emacs Dired (with wdired) for Neovim — pure Lua, zero dependencies.
+--- *dired.txt*  Emacs Dired (with wdired) for Neovim
+--- *dired.lua* *dired*
 ---
----   require("dired").setup()
----   vim.keymap.set("n", "<C-x><C-j>", "<cmd>DiredJump<cr>") -- dired-jump
+--- Pure Lua, no dependencies, Neovim >= 0.10.
 ---
---- Commands:  :Dired [dir]   :DiredJump
+--- Every line of a Dired buffer is plain text, laid out like `ls -l` in Emacs:
+--- >text
+---     /home/me/project:
+---   * drwxr-xr-x me users    - 2026-12-19 10:00 lua
+---   D -rw-r--r-- me users 1.2K 2026-12-19 10:00 old.txt
+---     lrwxrwxrwx me users    5 2026-12-19 10:00 link -> a.txt
+--- <
+--- The first column is the mark: `*` marked, `D` flagged for deletion.
+--- Directory buffers are named `dired:///path/to/dir/` and re-read every time
+--- they are entered.
 ---
---- Every line is plain buffer text, like `ls -l` in Emacs:
+--- # Setup ~
+--- >lua
+---   require("dired").setup() -- see |dired.config| for the options
+---   vim.keymap.set("n", "<C-x><C-j>", "<Cmd>DiredJump<CR>")
+--- <
+--- With `hijack_netrw` (the default) |dired.setup()| stops netrw and the
+--- builtin `nvim.dir` listing, so `:edit some/dir` and `nvim some/dir` open
+--- Dired.
 ---
----   M PERMISSIONS OWNER GROUP SIZE DATE NAME [-> TARGET]
+--- # Commands ~
 ---
---- M is the mark column (`*` marked, `D` flagged for deletion).
---- In wdired (C-x C-q) the whole buffer is editable; on commit, a changed NAME
---- renames/moves the file (names may contain "/"), a changed PERMISSIONS string
---- chmods it and a changed symlink TARGET relinks it.
+--- *:Dired*  [dir]  Open Dired on [dir] (default: current directory).
+--- *:DiredJump*     Open the directory of the current file with the cursor
+---                  on it (Emacs `dired-jump`).
 ---
---- Keybinds follow Emacs dired; press `?` in a Dired buffer, or see README.org
---- (regenerated from this file with `make docs`).
+--- # Contents ~
+---
+---@toc
+
+--- Default keybinds follow Emacs dired. Keys that would shadow core Vim
+--- motions (`h j k l w b n p v g G <Space> <C-o>`) are left to Vim: Emacs `g`
+--- (revert) is `gr` and Emacs `w` (copy file name) is `gw`.
+---
+--- File operations (rename, copy, delete, chmod, shell, ...) act on the
+--- `*`-marked files if there are any, else on the file under the cursor, or
+--- on the Visual selection.
+---
+--- Every key is configurable through `keys` in |dired.config|, using the
+--- action names of the last column. Actions without a default key show
+--- `(none)`.
+---
+---@eval return require("dired")._help_section("keys")
+---@tag dired-keybinds
+---@toc_entry Keybinds
+
+--- `C-x C-q` makes the whole buffer editable. When the changes are committed:
+---
+--- - a changed name renames the file; a name with `/` moves it, creating the
+---   missing directories. Swaps and cycles (`a` <-> `b`) work.
+--- - a changed permission string (`-rw-r--r--` -> `-rwxr-xr-x`, including
+---   `s`, `S`, `t` and `T`) runs chmod.
+--- - a changed symlink target (the text after ` -> `) relinks the symlink.
+---
+--- Everything is validated before the disk is touched. The number of lines
+--- must not change, and the mark, owner, group, size and date columns are
+--- ignored.
+---
+--- Keys, configurable through `wdired_keys` in |dired.config|:
+---
+---@eval return require("dired")._help_section("wdired_keys")
+---@tag dired-wdired
+---@toc_entry wdired
+
+--- All groups are linked by default, so colorschemes can override them.
+---
+--- - `DiredHeader`  directory line (`Title`)
+--- - `DiredDir`     directory names (`Directory`)
+--- - `DiredSymlink` symlink names (`Keyword`)
+--- - `DiredMeta`    permissions, owner, group, size and date (`Comment`)
+--- - `DiredMark`    the mark column (`WarningMsg`)
+--- - `DiredMarked`  names of `*`-marked files (`WarningMsg`)
+--- - `DiredFlagged` mark and name of `D`-flagged files (`ErrorMsg`)
+---@tag dired-highlights
+---@toc_entry Highlight groups
 
 local api, fn, fs = vim.api, vim.fn, vim.fs
 local uv = vim.uv or vim.loop
@@ -25,15 +87,36 @@ local unpack = table.unpack or unpack
 
 local M = {}
 
+---@signature dired.config
+---@text
+--- Options, merged into these defaults by |dired.setup()|.
+---
+--- `keys` and `wdired_keys` map a {lhs} to an action name from
+--- |dired-keybinds| and |dired-wdired|. Set a {lhs} to `false` to disable it.
+--- Example: >lua
+---   require("dired").setup({
+---     keys = {
+---       gr = false,          -- disable a default
+---       g = "revert",        -- remap
+---       N = "create_file",   -- bind an action without a default key
+---       gh = "toggle_hidden",
+---     },
+---     wdired_keys = { ZZ = "commit", ZQ = "abort" },
+---   })
+--- <
+--- Default values:
+---@eval return (MiniDoc.afterlines_to_code(MiniDoc.current.eval_section):gsub("\t", "  "))
+---@tag dired.config
+---@toc_entry Options
+--minidoc_replace_start {
 M.config = {
-	show_hidden = true,
-	group_dirs = true,
+	--minidoc_replace_end
+	show_hidden = true, -- list dotfiles
+	group_dirs = true, -- directories first
 	sort = "name", -- "name" | "time"
 	details = true, -- show permissions/owner/group/size/date
-	hijack_netrw = true, -- open Dired instead of netrw / nvim.dir for directories
-	-- lhs -> action name. Emacs dired defaults, except keys that would shadow
-	-- core Vim motions (h j k l w b n p v g G SPC C-o) which are left alone or
-	-- moved under `g`. Set a key to false to disable it.
+	hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
+	-- lhs -> action name, see |dired-keybinds|
 	keys = {
 		["<CR>"] = "find_file",
 		e = "find_file",
@@ -90,6 +173,7 @@ M.config = {
 		["<C-c><Esc>"] = "abort",
 	},
 }
+--minidoc_afterlines_end
 
 local ns = api.nvim_create_namespace("dired")
 local states = {} -- [bufnr] = { dir, entries, marks, sort, hidden, details, wdired, mapped }
@@ -97,9 +181,7 @@ local is_win = fn.has("win32") == 1
 local case_insensitive = is_win or fn.has("mac") == 1
 local L = vim.log.levels
 
----------------------------------------------------------------------------
--- helpers
----------------------------------------------------------------------------
+-- helpers ===================================================================
 
 local level_name = {}
 for k, v in pairs(L) do
@@ -171,14 +253,12 @@ local function id_name(kind, id)
 	return id_cache[kind][id] or tostring(id)
 end
 
----------------------------------------------------------------------------
--- permissions
----------------------------------------------------------------------------
+-- permissions ===============================================================
 
 -- special bits: { bit, position in "drwxrwxrwx", letter }
 local SPECIAL = { { 2048, 4, "s" }, { 1024, 7, "s" }, { 512, 10, "t" } }
 
---- "drwsr-xr-t" style string for an entry.
+-- "drwsr-xr-t" style string for an entry.
 local function modestr(e)
 	local s = { e.type == "directory" and "d" or e.type == "link" and "l" or "-" }
 	local rwx = "rwxrwxrwx"
@@ -193,7 +273,7 @@ local function modestr(e)
 	return table.concat(s)
 end
 
---- Inverse of modestr: permission bits, or nil if `str` is not valid.
+-- Inverse of modestr: permission bits, or nil if `str` is not valid.
 local function parse_perms(str)
 	if not str:match("^.[-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT]$") then
 		return nil
@@ -218,7 +298,7 @@ local CLASS = {
 	o = { r = 4, w = 2, x = 1, special = 512, all = 7 }, -- sticky
 }
 
---- Octal ("755") or symbolic ("+x", "u+x,g-w", "a=rX") chmod mode.
+-- Octal ("755") or symbolic ("+x", "u+x,g-w", "a=rX") chmod mode.
 local function parse_mode(s, cur, is_dir)
 	s = vim.trim(s)
 	if s:match("^[0-7]+$") then
@@ -256,9 +336,7 @@ local function parse_mode(s, cur, is_dir)
 	return mode
 end
 
----------------------------------------------------------------------------
--- file system
----------------------------------------------------------------------------
+-- file system ===============================================================
 
 local function read_dir(st)
 	local h, err = uv.fs_scandir(st.dir)
@@ -305,7 +383,7 @@ local function read_dir(st)
 	return out
 end
 
---- Recursive copy (files, dirs, symlinks).
+-- Recursive copy (files, dirs, symlinks).
 local function copy_rec(src, dst)
 	local s = uv.fs_lstat(src)
 	if not s then
@@ -367,9 +445,7 @@ local function move(src, dst)
 	return false, err
 end
 
----------------------------------------------------------------------------
--- rendering
----------------------------------------------------------------------------
+-- rendering =================================================================
 
 local function define_hl()
 	for name, target in pairs({
@@ -385,7 +461,7 @@ local function define_hl()
 	end
 end
 
---- Write the listing of st.entries into the buffer (no disk access).
+-- Write the listing of st.entries into the buffer (no disk access).
 local function draw(buf)
 	local st = states[buf]
 	local lines = { "  " .. st.dir .. ":" }
@@ -446,7 +522,7 @@ local function draw(buf)
 	end
 end
 
---- Move the cursor to entry `i` (on its name).
+-- Move the cursor to entry `i` (on its name).
 local function cursor_to(buf, i)
 	local win, e = fn.bufwinid(buf), states[buf].entries[i]
 	if win ~= -1 and e then
@@ -462,7 +538,7 @@ local function goto_name(buf, name)
 	end
 end
 
---- Re-read the directory and redraw, keeping the cursor on the same file.
+-- Re-read the directory and redraw, keeping the cursor on the same file.
 local function render(buf)
 	local st = states[buf]
 	if not st then
@@ -500,15 +576,13 @@ local function refresh_all()
 	end
 end
 
----------------------------------------------------------------------------
--- selection helpers
----------------------------------------------------------------------------
+-- selection helpers =========================================================
 
 local function cur_entry(buf)
 	return states[buf].entries[fn.line(".") - 1]
 end
 
---- Line range of the current command: the visual selection, or the cursor line.
+-- Line range of the current command: the visual selection, or the cursor line.
 local function range()
 	local mode = fn.mode()
 	if mode == "v" or mode == "V" or mode == "\22" then
@@ -520,7 +594,7 @@ local function range()
 	return l, l, false
 end
 
---- '*'-marked entries if any, otherwise the entries in range().
+-- '*'-marked entries if any, otherwise the entries in range().
 local function targets(buf)
 	local st, list = states[buf], {}
 	for _, e in ipairs(st.entries) do
@@ -537,7 +611,7 @@ local function targets(buf)
 	return list
 end
 
---- Like dired-dwim-target: the directory of another visible Dired window.
+-- Like dired-dwim-target: the directory of another visible Dired window.
 local function default_dest(buf)
 	for _, w in ipairs(api.nvim_tabpage_list_wins(0)) do
 		local b = api.nvim_win_get_buf(w)
@@ -548,13 +622,11 @@ local function default_dest(buf)
 	return states[buf].dir .. "/"
 end
 
----------------------------------------------------------------------------
--- actions
----------------------------------------------------------------------------
+-- actions ===================================================================
 
 local A, ORDER = {}, {}
 
---- Register an action. `visual` = also mapped in Visual mode (acts on the range).
+-- Register an action. `visual` = also mapped in Visual mode (acts on the range).
 local function action(name, desc, run, visual)
 	A[name] = { desc = desc, run = run, visual = visual }
 	ORDER[#ORDER + 1] = name
@@ -641,7 +713,7 @@ local function set_mark(buf, ch)
 	end
 end
 
---- Mark every entry for which pred(entry) is true with `ch`.
+-- Mark every entry for which pred(entry) is true with `ch`.
 local function mark_if(buf, ch, pred)
 	local st, n = states[buf], 0
 	for _, e in ipairs(st.entries) do
@@ -771,7 +843,7 @@ action("delete", "Delete", function(buf)
 	delete_entries(buf, targets(buf))
 end, true)
 
---- Apply `op(src, dst)` to `list`; `dest` is a directory or (one file) a path.
+-- Apply `op(src, dst)` to `list`; `dest` is a directory or (one file) a path.
 local function transfer(buf, list, verb, op)
 	if #list == 0 then
 		return
@@ -822,7 +894,7 @@ for _, name in ipairs({ "rename", "copy", "symlink", "hardlink" }) do
 	end, true)
 end
 
---- %R / %C: rename/copy marked files by Vim regexp substitution.
+-- %R / %C: rename/copy marked files by Vim regexp substitution.
 local function regex_op(buf, name)
 	local st, verb, op = states[buf], unpack(OPS[name])
 	local list = targets(buf)
@@ -905,7 +977,7 @@ action("chmod", "Change mode (755, u+x,go-w, ...)", function(buf)
 	end)
 end, true)
 
---- Run argv (with the target paths appended) synchronously; report failures.
+-- Run argv (with the target paths appended) synchronously; report failures.
 local function run_on(buf, list, argv)
 	for _, e in ipairs(list) do
 		argv[#argv + 1] = join(states[buf].dir, e.name)
@@ -945,8 +1017,8 @@ action("touch", "Set modification time to now", function(buf)
 	report(errs)
 end, true)
 
---- Emacs dired-do-shell-command rules: a lone `*` gets all files (one run);
---- else a lone `?` gets each file (one run per file); else each file is appended.
+-- Emacs dired-do-shell-command rules: a lone `*` gets all files (one run);
+-- else a lone `?` gets each file (one run per file); else each file is appended.
 local function shell_cmds(cmd, list)
 	local q = {}
 	for i, e in ipairs(list) do
@@ -1038,9 +1110,7 @@ action("help", "Show keybinds", function()
 	vim.lsp.util.open_floating_preview(M.keymap_doc(), "", { border = "rounded", focus_id = "dired_help" })
 end)
 
----------------------------------------------------------------------------
--- keymaps
----------------------------------------------------------------------------
+-- keymaps ===================================================================
 
 local function map(buf, modes, lhs, desc, rhs)
 	vim.keymap.set(modes, lhs, rhs, { buffer = buf, silent = true, nowait = #lhs == 1, desc = "Dired: " .. desc })
@@ -1067,9 +1137,7 @@ local function map_normal(buf)
 	end
 end
 
----------------------------------------------------------------------------
--- wdired: edit the buffer, apply names / permissions / link targets
----------------------------------------------------------------------------
+-- wdired: edit the buffer, apply names / permissions / link targets =========
 
 local W = {} -- wdired actions
 
@@ -1080,7 +1148,7 @@ local function stop_wdired(buf)
 	render(buf)
 end
 
---- Split one listing line into permissions (nil without details) and name.
+-- Split one listing line into permissions (nil without details) and name.
 local DATE = "%d%d%d%d%-%d%d%-%d%d %d%d:%d%d"
 local function parse_line(st, line)
 	local rest = line:match("^. (.*)$")
@@ -1221,40 +1289,38 @@ action("wdired", "Edit names/permissions as text (wdired)", function(buf)
 	notify("wdired: edit names/permissions/link targets, :w or <C-c><C-c> applies, <C-c><C-k> aborts")
 end)
 
----------------------------------------------------------------------------
--- public API
----------------------------------------------------------------------------
+-- public API ================================================================
 
---- Keybind documentation for the current config (used by `?` and `make docs`).
-function M.keymap_doc()
-	local function section(keys, actions, order)
-		local by, out, unbound = {}, {}, {}
-		for lhs, name in pairs(keys) do
-			if name and actions[name] then
-				by[name] = by[name] or {}
-				table.insert(by[name], lhs)
-			end
-		end
-		for _, name in ipairs(order) do
-			if by[name] then
-				table.sort(by[name])
-				out[#out + 1] = ("  %-22s %s"):format(table.concat(by[name], " "), actions[name].desc)
-			else
-				unbound[#unbound + 1] = name
-			end
-		end
-		return out, unbound
+-- Keybind rows { keys, desc, action } of `which` ("keys" | "wdired_keys") in the
+-- current config, aligned into lines. Actions without a key get "(none)".
+local function keybind_lines(which)
+	local actions, order = A, ORDER
+	if which == "wdired_keys" then
+		actions, order = W, { "commit", "abort" }
 	end
-	local out, unbound = section(M.config.keys, A, ORDER)
-	table.insert(out, 1, "Dired (R/C/S/H/D/M/O/T/! act on '*' marks, else the cursor line or visual range):")
-	if #unbound > 0 then
-		out[#out + 1] = "  unbound: " .. table.concat(unbound, ", ")
+	local by = {}
+	for lhs, name in pairs(M.config[which]) do
+		if name and actions[name] then
+			by[name] = by[name] or {}
+			table.insert(by[name], lhs)
+		end
 	end
-	out[#out + 1] = ""
-	out[#out + 1] = "wdired (edit names, permissions and symlink targets):"
-	vim.list_extend(out, (section(M.config.wdired_keys, W, { "commit", "abort" })))
-	out[#out + 1] = ("  %-22s %s"):format(":w", W.commit.desc)
-	return out
+	local rows, w = {}, { 0, 0 }
+	for _, name in ipairs(order) do
+		local keys = by[name] or { "(none)" }
+		table.sort(keys)
+		rows[#rows + 1] = { table.concat(keys, " "), actions[name].desc, name }
+	end
+	if which == "wdired_keys" then
+		rows[#rows + 1] = { ":w", W.commit.desc, "" }
+	end
+	for _, r in ipairs(rows) do
+		w[1], w[2] = math.max(w[1], #r[1]), math.max(w[2], #r[2])
+	end
+	local fmt = ("  %%-%ds  %%-%ds  %%s"):format(w[1], w[2])
+	return vim.tbl_map(function(r)
+		return (fmt:format(unpack(r)):gsub("%s+$", ""))
+	end, rows)
 end
 
 local function new_buffer(dir, name)
@@ -1313,46 +1379,16 @@ local function new_buffer(dir, name)
 	return buf
 end
 
---- Open Dired on `dir` (default: cwd) in the current window; optionally put the
---- cursor on the entry `name`.
-function M.open(dir, name)
-	dir = fs.normalize(fn.fnamemodify(fn.expand(dir or "."), ":p"))
-	if fn.isdirectory(dir) == 0 then
-		return notify("not a directory: " .. dir, L.ERROR)
-	end
-	local existing
-	for b, st in pairs(states) do
-		if st.dir == dir then
-			existing = b
-		end
-	end
-	local buf = existing or new_buffer(dir, "dired://" .. dir .. "/")
-	if api.nvim_get_current_buf() == buf then
-		render(buf)
-	else
-		api.nvim_set_current_buf(buf) -- BufEnter renders
-	end
-	if name then
-		goto_name(buf, name)
-	elseif existing ~= buf then
-		cursor_to(buf, 1)
-	end
-end
-
---- dired-jump: open the directory of the current file with the cursor on it.
-function M.jump()
-	local st = states[api.nvim_get_current_buf()]
-	if st then
-		return M.open(fs.dirname(st.dir), fs.basename(st.dir))
-	end
-	local file = api.nvim_buf_get_name(0)
-	if file == "" then
-		return M.open(fn.getcwd())
-	end
-	M.open(fs.dirname(file), fs.basename(file))
-end
-
 -- TASK(20261116-220152): Move this to plugin/
+
+---@signature dired.setup(opts)
+---@text
+--- Set up Dired: merge {opts} into |dired.config|, create |:Dired| and
+--- |:DiredJump|, define |dired-highlights| and hijack directory buffers.
+---
+---@param opts table|nil Options, see |dired.config|.
+---@tag dired.setup()
+---@toc_entry Lua API
 function M.setup(opts)
 	M.config = vim.tbl_deep_extend("force", M.config, opts or {})
 	local g = api.nvim_create_augroup("dired", { clear = true })
@@ -1391,6 +1427,76 @@ function M.setup(opts)
 			end,
 		})
 	end
+end
+
+---@signature dired.open(dir, name)
+---@text
+--- Open Dired in the current window.
+---
+---@param dir string|nil Directory to list. Default: current directory.
+---@param name string|nil Entry to put the cursor on.
+---@tag dired.open()
+function M.open(dir, name)
+	dir = fs.normalize(fn.fnamemodify(fn.expand(dir or "."), ":p"))
+	if fn.isdirectory(dir) == 0 then
+		return notify("not a directory: " .. dir, L.ERROR)
+	end
+	local existing
+	for b, st in pairs(states) do
+		if st.dir == dir then
+			existing = b
+		end
+	end
+	local buf = existing or new_buffer(dir, "dired://" .. dir .. "/")
+	if api.nvim_get_current_buf() == buf then
+		render(buf)
+	else
+		api.nvim_set_current_buf(buf) -- BufEnter renders
+	end
+	if name then
+		goto_name(buf, name)
+	elseif existing ~= buf then
+		cursor_to(buf, 1)
+	end
+end
+
+---@signature dired.jump()
+---@text
+--- Open the directory of the current file with the cursor on it, like Emacs
+--- `dired-jump`. In a Dired buffer, go to the parent directory.
+---
+---@tag dired.jump()
+function M.jump()
+	local st = states[api.nvim_get_current_buf()]
+	if st then
+		return M.open(fs.dirname(st.dir), fs.basename(st.dir))
+	end
+	local file = api.nvim_buf_get_name(0)
+	if file == "" then
+		return M.open(fn.getcwd())
+	end
+	M.open(fs.dirname(file), fs.basename(file))
+end
+
+---@signature dired.keymap_doc()
+---@text
+--- Keybinds of the current config, as shown by `?` in a Dired buffer.
+---
+---@return string[] Lines of `keys  description  action`.
+---@tag dired.keymap_doc()
+function M.keymap_doc()
+	local out = { "Dired:" }
+	vim.list_extend(out, keybind_lines("keys"))
+	out[#out + 1] = ""
+	out[#out + 1] = "wdired:"
+	vim.list_extend(out, keybind_lines("wdired_keys"))
+	return out
+end
+
+-- Used by `@eval` in the help file (scripts/minidoc.lua).
+---@private
+function M._help_section(which)
+	return ">text\n" .. table.concat(keybind_lines(which), "\n") .. "\n<"
 end
 
 return M
