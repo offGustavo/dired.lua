@@ -1,7 +1,8 @@
 * Dired.lua
 
-This is an Alpha!
-Do not use this plugin! It's super buggy, very unstable, and basically just works for my needs at the moment (and even for that it's working pretty badly). If you wanna test it, go ahead and report any bugs you encounter, but don't use it as your main File Explorer.
+*Early development:* this plugin is more mature than it used to be, but it's
+still in early development, so expect rough edges and breaking changes. If you
+run into a bug, I'd be grateful if you [[https://github.com/gustavo/dired.lua/issues][opened an issue]] to report it.
 
 Emacs Dired (with wdired) for Neovim. Every line is plain text laid out like
 =ls -l=:
