@@ -112,8 +112,8 @@ Compared against Emacs dired keybinds. Status:
 | =M-}= / =M-{=           | =dired-next/prev-marked-file=        | Keybind  | DONE    | =next_marked= / =prev_marked=, also =* C-n= / =* C-p=, wrap around                           |
 | =Z=                     | =dired-do-compress=                  | Keybind  | DONE    | =compress=: gzip files, tar.gz dirs, extract .tar.*, .zip, .gz, .xz, .bz2, .zst              |
 | =c=                     | =dired-do-compress-to=               | Keybind  | DONE    | =compress_to=: archive type from the name (.tar.gz, .tar.xz, .tar.bz2, .tar.zst, .tar, .zip) |
-| =A=                     | =dired-do-find-regexp=               | Keybind  | MISSING | Search marked files, results in quickfix                                                     |
-| =Q=                     | =dired-do-find-regexp-and-replace=   | Keybind  | MISSING | Replace in marked files (quickfix + =:cdo s///=)                                             |
+| =A=                     | =dired-do-find-regexp=               | Keybind  | DONE    | =find_regexp=: Vim regexp via =:vimgrep=, results in quickfix                                |
+| =Q=                     | =dired-do-find-regexp-and-replace=   | Keybind  | DONE    | =find_regexp_and_replace=: =:vimgrep= + =:cdo s///gc=, [count] replaces without asking       |
 | =F=                     | =dired-do-find-marked-files=         | Keybind  | DONE    | =find_marked_files=: splits, [count] only adds them to the buffer list                       |
 | =M-==                   | =dired-backup-diff=                  | Keybind  | DONE    | =backup_diff=: diff with =file~=                                                             |
 | =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | MISSING | Undo mark changes                                                                            |

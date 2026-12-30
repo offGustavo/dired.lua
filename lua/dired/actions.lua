@@ -583,6 +583,56 @@ action("touch", "Set modification time to now", function(buf)
 	report(errs)
 end, true)
 
+-- search -------------------------------------------------------------------
+
+local function slash(s)
+	return (s:gsub("/", "\\/"))
+end
+
+-- :vimgrep the Vim regexp `re` in the targets (directories recursively) into
+-- the quickfix list. Returns true if anything matched.
+local function grep_targets(buf, list, re, flags)
+	local st, files = states[buf], {}
+	for _, e in ipairs(list) do
+		local p = fn.fnameescape(join(st.dir, e.name))
+		files[#files + 1] = e.is_dir and (p .. "/**") or p
+	end
+	if #files == 0 then
+		return false
+	end
+	local ok, err =
+		pcall(vim.cmd, ("silent noautocmd vimgrep /%s/%s %s"):format(slash(re), flags, table.concat(files, " ")))
+	if not ok then
+		notify(tostring(err):match("E%d+:.*") or tostring(err), L.WARN)
+	end
+	return ok
+end
+
+action("find_regexp", "Search marked files (Vim regexp), into quickfix", function(buf)
+	local list = targets(buf)
+	input({ prompt = "Search marked files (regexp): " }, function(re)
+		if grep_targets(buf, list, re, "gj") then
+			vim.cmd("copen")
+		end
+	end)
+end, true)
+
+action("find_regexp_and_replace", "Replace in marked files ([count]: without asking)", function(buf)
+	local list, all = targets(buf), vim.v.count > 0
+	input({ prompt = "Replace in marked files (regexp): " }, function(re)
+		input({ prompt = "Replace " .. re .. " with: " }, function(rep)
+			if grep_targets(buf, list, re, "j") then
+				pcall(
+					vim.cmd,
+					("%scdo s/%s/%s/%s"):format(all and "silent " or "", slash(re), slash(rep), all and "ge" or "gce")
+				)
+				vim.cmd("silent cfdo update")
+				refresh_all()
+			end
+		end)
+	end)
+end, true)
+
 -- compression --------------------------------------------------------------
 
 -- Uncompress / extract commands by suffix, tried in order (like Emacs

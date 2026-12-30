@@ -119,6 +119,8 @@ Emacs preset:
   O             Change owner                                                     chown
   G             Change group                                                     chgrp
   T             Set modification time to now                                     touch
+  A             Search marked files (Vim regexp), into quickfix                  find_regexp
+  Q             Replace in marked files ([count]: without asking)                find_regexp_and_replace
   Z             Compress / uncompress (gzip, tar.gz for dirs, extract archives)  compress
   c             Compress files into an archive (.tar.gz, .zip, ...)              compress_to
   ! X           Shell command on files                                           shell
@@ -190,6 +192,8 @@ Evil preset (`use_evil_keymaps = true`):
   O             Change owner                                                     chown
   gG            Change group                                                     chgrp
   T             Set modification time to now                                     touch
+  A             Search marked files (Vim regexp), into quickfix                  find_regexp
+  Q             Replace in marked files ([count]: without asking)                find_regexp_and_replace
   Z             Compress / uncompress (gzip, tar.gz for dirs, extract archives)  compress
   c             Compress files into an archive (.tar.gz, .zip, ...)              compress_to
   ! X           Shell command on files                                           shell

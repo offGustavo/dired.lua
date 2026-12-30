@@ -64,6 +64,8 @@ local common = {
 	["&"] = "async_shell",
 	["="] = "diff",
 	["<M-=>"] = "backup_diff",
+	A = "find_regexp",
+	Q = "find_regexp_and_replace",
 	W = "open_external",
 	q = "quit",
 	["?"] = "help",
