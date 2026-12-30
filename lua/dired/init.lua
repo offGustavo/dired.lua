@@ -81,9 +81,12 @@
 
 local api, fn, fs = vim.api, vim.fn, vim.fs
 local uv = vim.uv or vim.loop
-local bit = require("bit")
-local band, bor, bnot, lshift = bit.band, bit.bor, bit.bnot, bit.lshift
+local band = require("bit").band
 local unpack = table.unpack or unpack
+
+local u = require("dired.util")
+local notify, report, join, resolve, input = u.notify, u.report, u.join, u.resolve, u.input
+local L, case_insensitive = u.L, u.case_insensitive
 
 local M = {}
 
@@ -177,164 +180,6 @@ M.config = {
 
 local ns = api.nvim_create_namespace("dired")
 local states = {} -- [bufnr] = { dir, entries, marks, sort, hidden, details, wdired, mapped }
-local is_win = fn.has("win32") == 1
-local case_insensitive = is_win or fn.has("mac") == 1
-local L = vim.log.levels
-
--- helpers ===================================================================
-
-local level_name = {}
-for k, v in pairs(L) do
-	level_name[v] = k
-end
-
-local function notify(msg, level)
-	level = level or L.INFO
-	vim.notify(("[%s] Dired: %s"):format(level_name[level], msg), level)
-end
-
-local function report(errs)
-	if #errs > 0 then
-		notify(table.concat(errs, "\n"), L.ERROR)
-	end
-end
-
-local function join(a, b)
-	return fs.normalize(fs.joinpath(a, b))
-end
-
-local function is_abs(p)
-	return p:match("^/") ~= nil or p:match("^%a:[/\\]") ~= nil
-end
-
-local function resolve(dir, p)
-	p = fs.normalize(p)
-	return is_abs(p) and p or join(dir, p)
-end
-
-local function input(opts, cb)
-	vim.ui.input(opts, function(s)
-		if s and s ~= "" then
-			cb(s)
-		end
-	end)
-end
-
-local function human(n)
-	if n < 1024 then
-		return tostring(n)
-	end
-	local units, i, v = { "K", "M", "G", "T" }, 0, n
-	while v >= 1024 and i < #units do
-		v, i = v / 1024, i + 1
-	end
-	return (v < 10 and "%.1f%s" or "%.0f%s"):format(v, units[i])
-end
-
--- uid/gid -> name, read once from /etc/passwd and /etc/group
-local id_cache = {}
-local function id_name(kind, id)
-	if not id then
-		return "-"
-	end
-	if not id_cache[kind] then
-		id_cache[kind] = {}
-		local f = not is_win and io.open(kind == "user" and "/etc/passwd" or "/etc/group")
-		if f then
-			for l in f:lines() do
-				local n, i = l:match("^([^:]*):[^:]*:(%d+):")
-				if n then
-					id_cache[kind][tonumber(i)] = n
-				end
-			end
-			f:close()
-		end
-	end
-	return id_cache[kind][id] or tostring(id)
-end
-
--- permissions ===============================================================
-
--- special bits: { bit, position in "drwxrwxrwx", letter }
-local SPECIAL = { { 2048, 4, "s" }, { 1024, 7, "s" }, { 512, 10, "t" } }
-
--- "drwsr-xr-t" style string for an entry.
-local function modestr(e)
-	local s = { e.type == "directory" and "d" or e.type == "link" and "l" or "-" }
-	local rwx = "rwxrwxrwx"
-	for i = 1, 9 do
-		s[i + 1] = band(e.mode, lshift(1, 9 - i)) ~= 0 and rwx:sub(i, i) or "-"
-	end
-	for _, sp in ipairs(SPECIAL) do
-		if band(e.mode, sp[1]) ~= 0 then
-			s[sp[2]] = s[sp[2]] == "x" and sp[3] or sp[3]:upper()
-		end
-	end
-	return table.concat(s)
-end
-
--- Inverse of modestr: permission bits, or nil if `str` is not valid.
-local function parse_perms(str)
-	if not str:match("^.[-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT]$") then
-		return nil
-	end
-	local mode = 0
-	for i = 2, 10 do
-		if not str:sub(i, i):match("[-ST]") then
-			mode = bor(mode, lshift(1, 10 - i))
-		end
-	end
-	for _, sp in ipairs(SPECIAL) do
-		if str:sub(sp[2], sp[2]):lower() == sp[3] then
-			mode = bor(mode, sp[1])
-		end
-	end
-	return mode
-end
-
-local CLASS = {
-	u = { r = 256, w = 128, x = 64, special = 2048, all = 448 }, -- setuid
-	g = { r = 32, w = 16, x = 8, special = 1024, all = 56 }, -- setgid
-	o = { r = 4, w = 2, x = 1, special = 512, all = 7 }, -- sticky
-}
-
--- Octal ("755") or symbolic ("+x", "u+x,g-w", "a=rX") chmod mode.
-local function parse_mode(s, cur, is_dir)
-	s = vim.trim(s)
-	if s:match("^[0-7]+$") then
-		return tonumber(s, 8)
-	end
-	local mode = cur
-	for clause in s:gmatch("[^,]+") do
-		local who, op, perms = clause:match("^([ugoa]*)([-+=])([rwxXst]*)$")
-		if not op then
-			return nil
-		end
-		if who == "" or who:find("a") then
-			who = "ugo"
-		end
-		local bits, clear = 0, 0
-		for c in who:gmatch(".") do
-			local cl = CLASS[c]
-			clear = bor(clear, cl.all, cl.special)
-			for p in perms:gmatch(".") do
-				if p == "r" or p == "w" or p == "x" or (p == "X" and (is_dir or band(cur, 73) ~= 0)) then
-					bits = bor(bits, cl[p:lower()])
-				elseif (p == "s" and c ~= "o") or (p == "t" and c == "o") then
-					bits = bor(bits, cl.special)
-				end
-			end
-		end
-		if op == "+" then
-			mode = bor(mode, bits)
-		elseif op == "-" then
-			mode = band(mode, bnot(bits))
-		else
-			mode = bor(band(mode, bnot(clear)), bits)
-		end
-	end
-	return mode
-end
 
 -- file system ===============================================================
 
@@ -471,10 +316,10 @@ local function draw(buf)
 	if st.details then
 		for i, e in ipairs(st.entries) do
 			local r = {
-				modestr(e),
-				id_name("user", e.uid),
-				id_name("group", e.gid),
-				e.is_dir and "-" or human(e.size),
+				u.modestr(e),
+				u.id_name("user", e.uid),
+				u.id_name("group", e.gid),
+				e.is_dir and "-" or u.human(e.size),
 				os.date("%Y-%m-%d %H:%M", e.mtime),
 			}
 			for k = 1, 3 do
@@ -963,7 +808,7 @@ action("chmod", "Change mode (755, u+x,go-w, ...)", function(buf)
 		for _, e in ipairs(list) do
 			local path = join(st.dir, e.name)
 			local stat = uv.fs_stat(path)
-			local mode = stat and parse_mode(s, band(stat.mode, 4095), stat.type == "directory")
+			local mode = stat and u.parse_mode(s, band(stat.mode, 4095), stat.type == "directory")
 			local ok, err = false, "invalid mode '" .. s .. "'"
 			if mode then
 				ok, err = uv.fs_chmod(path, mode)
@@ -1184,7 +1029,7 @@ local function commit(buf)
 		end
 		local from = join(st.dir, e.name)
 		if perms and e.type ~= "link" then
-			local mode = parse_perms(perms)
+			local mode = u.parse_perms(perms)
 			if not mode then
 				return notify(("line %d: invalid permissions '%s'"):format(lnum, perms), L.ERROR)
 			end
