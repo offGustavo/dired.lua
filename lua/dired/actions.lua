@@ -73,6 +73,21 @@ action("toggle_hidden", "Show/hide dotfiles", function(buf)
 	render(buf)
 end)
 
+action("goto_file", "Go to file", function(buf)
+	local st = states[buf]
+	input({ prompt = "Goto file: ", default = st.dir .. "/", completion = "file" }, function(p)
+		local path = resolve(st.dir, p)
+		if fs.dirname(path) == st.dir then
+			for i, e in ipairs(st.entries) do
+				if e.name == fs.basename(path) then
+					return cursor_to(buf, i)
+				end
+			end
+		end
+		notify("not listed here: " .. p, L.WARN)
+	end)
+end)
+
 -- Move [count] entries down (step 1) or up (step -1), onto the file name.
 local function move_line(buf, step)
 	local n = #states[buf].entries

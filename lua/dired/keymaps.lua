@@ -74,6 +74,7 @@ M.presets = {
 		n = "next_line",
 		["<Space>"] = "next_line",
 		p = "previous_line",
+		j = "goto_file",
 	}),
 	-- Keeps Vim motions; the clashing Emacs keys move under `g`.
 	evil = vim.tbl_extend("error", common, {
@@ -81,6 +82,7 @@ M.presets = {
 		gw = "copy_filename",
 		gG = "chgrp",
 		["-"] = "up_directory",
+		J = "goto_file",
 	}),
 }
 

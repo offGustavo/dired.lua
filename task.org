@@ -88,7 +88,7 @@ Compared against Emacs dired keybinds. Status:
 | =w=                     | =dired-copy-filename-as-kill=        | Keybind  | DONE    | Emacs preset: =w=; evil preset: =gw=                                            |
 | =G=                     | =dired-do-chgrp=                     | Keybind  | DONE    | Emacs preset: =G=; evil preset: =gG=                                            |
 | =n= =p= =SPC=           | =dired-next-line= / =previous-line=  | Keybind  | DONE    | Emacs preset: =next_line= / =previous_line= (with [count]); evil: Vim =j= / =k= |
-| =j=                     | =dired-goto-file=                    | Keybind  | MISSING | Prompt for a file name and move the cursor to it                                |
+| =j=                     | =dired-goto-file=                    | Keybind  | DONE    | =goto_file=; evil preset: =J=                                                   |
 | =k=                     | =dired-do-kill-lines=                | Keybind  | MISSING | Hide marked lines from the listing (until revert)                               |
 | =l=                     | =dired-do-redisplay=                 | Keybind  | MISSING | Re-read only the marked files                                                   |
 | =v=                     | =dired-view-file=                    | Keybind  | MISSING | Open file read-only                                                             |
@@ -153,7 +153,7 @@ Compared against Emacs dired keybinds. Status:
 ** TODO Implement missing commands (from the table), in this order
 1. [X] =dired-other-tab=, =dired-other-window=, =dired-jump-other-window= (as Lua functions plus commands)
 2. [X] =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)
-3. =%l= / =%u=, =*c=, =*.=, =M-}= / =M-{=, =j=
+3. [X] =%l= / =%u=, =*c=, =*.=, =M-}= / =M-{=, =j=
 4. =v=, =C-o=, =a=, =y=, =F=, =M-==
 5. =Z= / =c=, =A= / =Q=, =k= / =l=, =%g=, =%&=, =.=, undo marks
 6. =i= (insert subdir) and everything that depends on it

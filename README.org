@@ -75,6 +75,7 @@ Dired:
   s             Toggle sort by name/date                     sort
   (             Show/hide details                            toggle_details
   (none)        Show/hide dotfiles                           toggle_hidden
+  j             Go to file                                   goto_file
   <Space> n     Next line                                    next_line
   p             Previous line                                previous_line
   <             Previous directory line                      prev_dirline
@@ -145,6 +146,7 @@ Dired (use_evil_keymaps = true):
   s             Toggle sort by name/date                     sort
   (             Show/hide details                            toggle_details
   (none)        Show/hide dotfiles                           toggle_hidden
+  J             Go to file                                   goto_file
   (none)        Next line                                    next_line
   (none)        Previous line                                previous_line
   <             Previous directory line                      prev_dirline
