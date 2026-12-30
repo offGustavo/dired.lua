@@ -114,7 +114,7 @@ local M = {}
 ---     keys = {
 ---       gr = false,          -- disable a default
 ---       g = "revert",        -- remap
----       N = "create_file",   -- bind an action without a default key
+---       gN = "create_file",  -- bind an action without a default key
 ---       gh = "toggle_hidden",
 ---     },
 ---     wdired_keys = { ZZ = "commit", ZQ = "abort" },
@@ -172,8 +172,9 @@ local user_opts
 ---@signature dired.setup(opts)
 ---@text
 --- Set up Dired: build |dired.config| from the defaults, `vim.g.dired` and
---- {opts} (later ones win), create |:Dired| and |:DiredJump|, define
---- |dired-highlights| and hijack directory buffers.
+--- {opts} (later ones win), create the commands and hijack directory
+--- buffers. Nothing else is loaded until the first Dired buffer opens (the
+--- |dired-highlights| are defined then).
 ---
 --- Safe to call again: {opts} replaces the previous ones, without {opts} the
 --- previous ones are kept, and open Dired buffers get the new keys.

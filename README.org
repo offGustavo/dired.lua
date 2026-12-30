@@ -33,10 +33,17 @@ That's it: =plugin/dired.lua= calls =require("dired").setup()= for you. Set
 With =hijack_netrw = true= (the default), =setup()= turns off =netrw= and the
 builtin =nvim.dir= listing, so =:e some/dir= and =nvim some/dir= open Dired.
 
+** Commands
+
+- =:Dired [dir]=, =:DiredOtherWindow [dir]=, =:DiredOtherTab [dir]=
+- =:DiredJump=, =:DiredJumpOtherWindow=: open the directory of the current file
+  with the cursor on it
+
 ** Configuration
 
 Options go in =vim.g.dired= (set it before plugins load) or in =setup()=. Both
-are merged over the defaults, =setup()= options win.
+are merged over the defaults, =setup()= options win. See =:help dired.config=
+for all of them.
 
 #+BEGIN_SRC lua
   vim.g.dired = { sort = "time" }
@@ -44,14 +51,15 @@ are merged over the defaults, =setup()= options win.
   require("dired").setup({
     show_hidden = true,
     group_dirs = true,
-    sort = "name", -- "name" | "time"
+    sort = "name", -- "name" | "time" | "size" | "extension"
     details = true,
     hijack_netrw = true,
+    omit = false, -- hide files matching omit_files (C-x M-o toggles)
     use_evil_keymaps = true, -- Vim friendly keys, see Keybinds
     keys = {
       gr = false,              -- disable a default
       g = "revert",            -- remap
-      N = "create_file",       -- bind an action that has no default key
+      gN = "create_file",      -- bind an action that has no default key
       gh = "toggle_hidden",
     },
     wdired_keys = { ZZ = "commit", ZQ = "abort" },

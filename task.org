@@ -79,49 +79,49 @@ Compared against Emacs dired keybinds. Status:
 - =WONTFIX=: no sensible Neovim equivalent
 - =MISSING=: not implemented
 
-| Key                     | Emacs command                        | Type     | Status  | Desc / notes                                                                                      |
-|-------------------------+--------------------------------------+----------+---------+---------------------------------------------------------------------------------------------------|
-| =H=                     | =dired-do-hardlink=                  | Keybind  | DONE    | Hardlink (=hardlink= action)                                                                      |
-| =C-x t d=               | =dired-other-tab=                    | Function | DONE    | =dired.open_other_tab()=, =:DiredOtherTab=                                                        |
-| =C-x 4 d=               | =dired-other-window=                 | Function | DONE    | =dired.open_other_window()=, =:DiredOtherWindow=                                                  |
-| =C-x 4 C-j=             | =dired-jump-other-window=            | Function | DONE    | =dired.jump_other_window()=, =:DiredJumpOtherWindow=                                              |
-| =g=                     | =revert-buffer=                      | Keybind  | DONE    | Emacs preset: =g=; evil preset: =gr=                                                              |
-| =w=                     | =dired-copy-filename-as-kill=        | Keybind  | DONE    | Emacs preset: =w=; evil preset: =gw=                                                              |
-| =G=                     | =dired-do-chgrp=                     | Keybind  | DONE    | Emacs preset: =G=; evil preset: =gG=                                                              |
-| =n= =p= =SPC=           | =dired-next-line= / =previous-line=  | Keybind  | DONE    | Emacs preset: =next_line= / =previous_line= (with [count]); evil: Vim =j= / =k=                   |
-| =j=                     | =dired-goto-file=                    | Keybind  | DONE    | =goto_file=; evil preset: =J=                                                                     |
-| =k=                     | =dired-do-kill-lines=                | Keybind  | DONE    | =kill_lines=, hidden until revert (=g=); evil preset: =K=                                         |
-| =l=                     | =dired-do-redisplay=                 | Keybind  | DONE    | =redisplay=: re-reads the whole directory but keeps killed lines; evil preset: =gl=               |
-| =v=                     | =dired-view-file=                    | Keybind  | DONE    | =view_file= (=:view=); evil preset: =go=                                                          |
-| =C-o=                   | =dired-display-file=                 | Keybind  | DONE    | =display_file=; evil preset: =gO=                                                                 |
-| =a=                     | =dired-find-alternate-file=          | Keybind  | DONE    | =find_alternate_file=                                                                             |
-| =i=                     | =dired-maybe-insert-subdir=          | Keybind  | MISSING | Insert subdirectory listing in the same buffer                                                    |
-| =$= / =M-$=             | =dired-hide-subdir= / =-all=         | Keybind  | MISSING | Depends on =i=                                                                                    |
-| =C-M-n= =C-M-p= =C-M-u= | =dired-next/prev/tree-up-subdir=     | Keybind  | MISSING | Depends on =i=                                                                                    |
-| =y=                     | =dired-show-file-type=               | Keybind  | DONE    | =show_file_type= (=file -b=, falls back to the stat); evil preset: =gy=                           |
-| =Y=                     | =dired-do-relsymlink=                | Keybind  | DONE    | =relsymlink= action                                                                               |
-| =%S=                    | =dired-do-symlink-regexp=            | Keybind  | DONE    | =symlink_regex= action                                                                            |
-| =%H=                    | =dired-do-hardlink-regexp=           | Keybind  | DONE    | =hardlink_regex= action                                                                           |
-| =%Y=                    | =dired-do-relsymlink-regexp=         | Keybind  | DONE    | =relsymlink_regex= action                                                                         |
-| =%l= / =%u=             | =dired-downcase= / =dired-upcase=    | Keybind  | DONE    | =downcase= / =upcase= actions                                                                     |
-| =%g=                    | =dired-mark-files-containing-regexp= | Keybind  | DONE    | =mark_containing= (Vim regexp per line)                                                           |
-| =%&=                    | =dired-flag-garbage-files=           | Keybind  | DONE    | =flag_garbage=, pattern in =garbage_files=                                                        |
-| =.=                     | =dired-clean-directory=              | Keybind  | DONE    | =clean_directory=, keeps =kept_versions= newest and =kept_old_versions= oldest                    |
-| =*c=                    | =dired-change-marks=                 | Keybind  | DONE    | =change_marks= action (prompts for the old and new mark)                                          |
-| =*.=                    | =dired-mark-extension=               | Keybind  | DONE    | =mark_extension= action (space separated list)                                                    |
-| =*s=                    | =dired-mark-subdir-files=            | Keybind  | MISSING | Depends on =i=                                                                                    |
-| =M-}= / =M-{=           | =dired-next/prev-marked-file=        | Keybind  | DONE    | =next_marked= / =prev_marked=, also =* C-n= / =* C-p=, wrap around                                |
-| =Z=                     | =dired-do-compress=                  | Keybind  | DONE    | =compress=: gzip files, tar.gz dirs, extract .tar.*, .zip, .gz, .xz, .bz2, .zst                   |
-| =c=                     | =dired-do-compress-to=               | Keybind  | DONE    | =compress_to=: archive type from the name (.tar.gz, .tar.xz, .tar.bz2, .tar.zst, .tar, .zip)      |
-| =A=                     | =dired-do-find-regexp=               | Keybind  | DONE    | =find_regexp=: Vim regexp via =:vimgrep=, results in quickfix                                     |
-| =Q=                     | =dired-do-find-regexp-and-replace=   | Keybind  | DONE    | =find_regexp_and_replace=: =:vimgrep= + =:cdo s///gc=, [count] replaces without asking            |
-| =F=                     | =dired-do-find-marked-files=         | Keybind  | DONE    | =find_marked_files=: splits, [count] only adds them to the buffer list                            |
-| =M-==                   | =dired-backup-diff=                  | Keybind  | DONE    | =backup_diff=: diff with =file~=                                                                  |
-| =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | DONE    | =undo=: marks and killed lines (also =C-/=), not file operations, like Emacs                      |
-| =C-u s=                 | =dired-sort-toggle-or-edit=          | Keybind  | DONE    | =[count]s= picks name / time / size / extension / reverse (no =ls= switches: listing is pure Lua) |
-| =C-x M-o=               | =dired-omit-mode=                    | Keybind  | DONE    | =toggle_omit= with the =omit= / =omit_files= options; =toggle_hidden= (dotfiles) stays unbound    |
-| =N=                     | =dired-man=                          | Keybind  | DONE    | =man=: =man -l= into a =filetype=man= split                                                       |
-| =I=                     | =dired-info=                         | Keybind  | WONTFIX | Neovim has no Info reader                                                                         |
+| Key                     | Emacs command                        | Type     | Status   | Desc / notes                                                                                      |
+|-------------------------+--------------------------------------+----------+----------+---------------------------------------------------------------------------------------------------|
+| =H=                     | =dired-do-hardlink=                  | Keybind  | DONE     | Hardlink (=hardlink= action)                                                                      |
+| =C-x t d=               | =dired-other-tab=                    | Function | DONE     | =dired.open_other_tab()=, =:DiredOtherTab=                                                        |
+| =C-x 4 d=               | =dired-other-window=                 | Function | DONE     | =dired.open_other_window()=, =:DiredOtherWindow=                                                  |
+| =C-x 4 C-j=             | =dired-jump-other-window=            | Function | DONE     | =dired.jump_other_window()=, =:DiredJumpOtherWindow=                                              |
+| =g=                     | =revert-buffer=                      | Keybind  | DONE     | Emacs preset: =g=; evil preset: =gr=                                                              |
+| =w=                     | =dired-copy-filename-as-kill=        | Keybind  | DONE     | Emacs preset: =w=; evil preset: =gw=                                                              |
+| =G=                     | =dired-do-chgrp=                     | Keybind  | DONE     | Emacs preset: =G=; evil preset: =gG=                                                              |
+| =n= =p= =SPC=           | =dired-next-line= / =previous-line=  | Keybind  | DONE     | Emacs preset: =next_line= / =previous_line= (with [count]); evil: Vim =j= / =k=                   |
+| =j=                     | =dired-goto-file=                    | Keybind  | DONE     | =goto_file=; evil preset: =J=                                                                     |
+| =k=                     | =dired-do-kill-lines=                | Keybind  | DONE     | =kill_lines=, hidden until revert (=g=); evil preset: =K=                                         |
+| =l=                     | =dired-do-redisplay=                 | Keybind  | DONE     | =redisplay=: re-reads the whole directory but keeps killed lines; evil preset: =gl=               |
+| =v=                     | =dired-view-file=                    | Keybind  | DONE     | =view_file= (=:view=); evil preset: =go=                                                          |
+| =C-o=                   | =dired-display-file=                 | Keybind  | DONE     | =display_file=; evil preset: =gO=                                                                 |
+| =a=                     | =dired-find-alternate-file=          | Keybind  | DONE     | =find_alternate_file=                                                                             |
+| =i=                     | =dired-maybe-insert-subdir=          | Keybind  | DEFERRED | Insert subdirectory listing in the same buffer                                                    |
+| =$= / =M-$=             | =dired-hide-subdir= / =-all=         | Keybind  | DEFERRED | Depends on =i=                                                                                    |
+| =C-M-n= =C-M-p= =C-M-u= | =dired-next/prev/tree-up-subdir=     | Keybind  | DEFERRED | Depends on =i=                                                                                    |
+| =y=                     | =dired-show-file-type=               | Keybind  | DONE     | =show_file_type= (=file -b=, falls back to the stat); evil preset: =gy=                           |
+| =Y=                     | =dired-do-relsymlink=                | Keybind  | DONE     | =relsymlink= action                                                                               |
+| =%S=                    | =dired-do-symlink-regexp=            | Keybind  | DONE     | =symlink_regex= action                                                                            |
+| =%H=                    | =dired-do-hardlink-regexp=           | Keybind  | DONE     | =hardlink_regex= action                                                                           |
+| =%Y=                    | =dired-do-relsymlink-regexp=         | Keybind  | DONE     | =relsymlink_regex= action                                                                         |
+| =%l= / =%u=             | =dired-downcase= / =dired-upcase=    | Keybind  | DONE     | =downcase= / =upcase= actions                                                                     |
+| =%g=                    | =dired-mark-files-containing-regexp= | Keybind  | DONE     | =mark_containing= (Vim regexp per line)                                                           |
+| =%&=                    | =dired-flag-garbage-files=           | Keybind  | DONE     | =flag_garbage=, pattern in =garbage_files=                                                        |
+| =.=                     | =dired-clean-directory=              | Keybind  | DONE     | =clean_directory=, keeps =kept_versions= newest and =kept_old_versions= oldest                    |
+| =*c=                    | =dired-change-marks=                 | Keybind  | DONE     | =change_marks= action (prompts for the old and new mark)                                          |
+| =*.=                    | =dired-mark-extension=               | Keybind  | DONE     | =mark_extension= action (space separated list)                                                    |
+| =*s=                    | =dired-mark-subdir-files=            | Keybind  | DEFERRED | Depends on =i=                                                                                    |
+| =M-}= / =M-{=           | =dired-next/prev-marked-file=        | Keybind  | DONE     | =next_marked= / =prev_marked=, also =* C-n= / =* C-p=, wrap around                                |
+| =Z=                     | =dired-do-compress=                  | Keybind  | DONE     | =compress=: gzip files, tar.gz dirs, extract .tar.*, .zip, .gz, .xz, .bz2, .zst                   |
+| =c=                     | =dired-do-compress-to=               | Keybind  | DONE     | =compress_to=: archive type from the name (.tar.gz, .tar.xz, .tar.bz2, .tar.zst, .tar, .zip)      |
+| =A=                     | =dired-do-find-regexp=               | Keybind  | DONE     | =find_regexp=: Vim regexp via =:vimgrep=, results in quickfix                                     |
+| =Q=                     | =dired-do-find-regexp-and-replace=   | Keybind  | DONE     | =find_regexp_and_replace=: =:vimgrep= + =:cdo s///gc=, [count] replaces without asking            |
+| =F=                     | =dired-do-find-marked-files=         | Keybind  | DONE     | =find_marked_files=: splits, [count] only adds them to the buffer list                            |
+| =M-==                   | =dired-backup-diff=                  | Keybind  | DONE     | =backup_diff=: diff with =file~=                                                                  |
+| =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | DONE     | =undo=: marks and killed lines (also =C-/=), not file operations, like Emacs                      |
+| =C-u s=                 | =dired-sort-toggle-or-edit=          | Keybind  | DONE     | =[count]s= picks name / time / size / extension / reverse (no =ls= switches: listing is pure Lua) |
+| =C-x M-o=               | =dired-omit-mode=                    | Keybind  | DONE     | =toggle_omit= with the =omit= / =omit_files= options; =toggle_hidden= (dotfiles) stays unbound    |
+| =N=                     | =dired-man=                          | Keybind  | DONE     | =man=: =man -l= into a =filetype=man= split                                                       |
+| =I=                     | =dired-info=                         | Keybind  | WONTFIX  | Neovim has no Info reader                                                                         |
 
 * TODO Next tasks
 ** DONE Split =lua/dired/init.lua= into modules
@@ -152,13 +152,22 @@ Compared against Emacs dired keybinds. Status:
   (the Setup example above says =true=; it should be =false=)
 - [X] =keys= / =wdired_keys= default to ={}= and are merged over the preset (=lua/dired/keymaps.lua=)
 - [X] Document both presets in the =?= help, the vimdoc (=dired-keybinds=, =dired-keybinds-evil=) and the README
-** TODO Implement missing commands (from the table), in this order
+** DONE Implement missing commands (from the table), in this order
 1. [X] =dired-other-tab=, =dired-other-window=, =dired-jump-other-window= (as Lua functions plus commands)
 2. [X] =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)
 3. [X] =%l= / =%u=, =*c=, =*.=, =M-}= / =M-{=, =j=
 4. [X] =v=, =C-o=, =a=, =y=, =F=, =M-==
 5. [X] =Z= / =c=, =A= / =Q=, =k= / =l=, =%g=, =%&=, =.=, undo marks
-6. =i= (insert subdir) and everything that depends on it
-** TODO Update docs
-- Document =vim.g.dired=, =use_evil_keymaps= and =default_keymaps= in =dired.config=
-- Regenerate with =make docs= and update the README keybind section
+6. [X] PARTIAL rows: =C-u s= (sort menu), =C-x M-o= (omit), =N= (man); =I= won't be done
+7. [ ] =i= (insert subdir) and everything that depends on it: deferred, see below
+** DONE Update docs
+- [X] Document =vim.g.dired=, =use_evil_keymaps=, =default_keymaps= and the new options in =dired.config=
+- [X] Document the new commands (=:DiredOtherWindow=, =:DiredOtherTab=, =:DiredJumpOtherWindow=)
+- [X] Regenerate with =make docs= (also writes the evil keybinds block in the README)
+** TODO Insert subdirectories (=i=, =$=, =M-$=, =C-M-n= / =C-M-p= / =C-M-u=, =*s=)
+Deferred: a buffer showing several directories needs a different model, not just a new action:
+- entries, marks and killed lines are keyed by name and indexed by line (=line - 1=); they need full
+  paths and a line -> (directory, entry) map
+- every action builds paths with =join(st.dir, e.name)=, so each would take the entry's own directory
+- wdired parses one header and one listing; it would need one per inserted directory
+- render / auto-revert re-reads one directory; it would re-read each inserted one
