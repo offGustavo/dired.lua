@@ -390,6 +390,8 @@ action("clean_directory", "Flag excess numbered backups (file.~N~)", function(bu
 	end)
 end)
 
+action("undo", "Undo mark changes and killed lines", B.undo)
+
 -- operations ---------------------------------------------------------------
 
 local function delete_entries(buf, list)

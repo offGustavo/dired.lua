@@ -42,9 +42,55 @@ api.nvim_create_autocmd("ColorScheme", {
 	callback = M.define_hl,
 })
 
+-- undo of marks and killed lines --------------------------------------------
+
+local function snapshot(st)
+	return { marks = vim.deepcopy(st.marks), killed = vim.deepcopy(st.killed) }
+end
+
+local function same(a, b)
+	for k, v in pairs(a) do
+		if b[k] ~= v then
+			return false
+		end
+	end
+	for k in pairs(b) do
+		if a[k] == nil then
+			return false
+		end
+	end
+	return true
+end
+
+-- Push the previous marks/killed lines to the undo history if they changed.
+local function record(st)
+	local last = st.last
+	if last and not st.no_record and not (same(last.marks, st.marks) and same(last.killed, st.killed)) then
+		table.insert(st.history, last)
+		if #st.history > 100 then
+			table.remove(st.history, 1)
+		end
+	end
+	st.last = snapshot(st)
+end
+
+-- Restore the marks and killed lines before the last change.
+function M.undo(buf)
+	local st = states[buf]
+	local prev = table.remove(st.history)
+	if not prev then
+		return notify("no further undo information")
+	end
+	st.marks, st.killed = prev.marks, prev.killed
+	st.no_record = true
+	M.render(buf)
+	st.no_record = false
+end
+
 -- Write the listing of st.entries into the buffer (no disk access).
 function M.draw(buf)
 	local st = states[buf]
+	record(st)
 	local lines = { "  " .. st.dir .. ":" }
 	local hls = { { 0, 0, #lines[1], "DiredHeader" } }
 
@@ -258,6 +304,7 @@ local function new_buffer(dir, name)
 		entries = {},
 		marks = {},
 		killed = {},
+		history = {}, -- undo of marks and killed lines
 		mapped = {},
 		sort = c.sort,
 		hidden = c.show_hidden,

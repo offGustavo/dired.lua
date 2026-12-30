@@ -116,7 +116,7 @@ Compared against Emacs dired keybinds. Status:
 | =Q=                     | =dired-do-find-regexp-and-replace=   | Keybind  | DONE    | =find_regexp_and_replace=: =:vimgrep= + =:cdo s///gc=, [count] replaces without asking       |
 | =F=                     | =dired-do-find-marked-files=         | Keybind  | DONE    | =find_marked_files=: splits, [count] only adds them to the buffer list                       |
 | =M-==                   | =dired-backup-diff=                  | Keybind  | DONE    | =backup_diff=: diff with =file~=                                                             |
-| =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | MISSING | Undo mark changes                                                                            |
+| =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | DONE    | =undo=: marks and killed lines (also =C-/=), not file operations, like Emacs                 |
 | =C-u s=                 | =dired-sort-toggle-or-edit=          | Keybind  | PARTIAL | =s= toggles name/time; no way to edit sort switches                                          |
 | =C-x M-o=               | =dired-omit-mode=                    | Keybind  | PARTIAL | =toggle_hidden= only hides dotfiles, no default key, no patterns                             |
 | =I= / =N=               | =dired-info= / =dired-man=           | Keybind  | MISSING | Low priority                                                                                 |
@@ -155,7 +155,7 @@ Compared against Emacs dired keybinds. Status:
 2. [X] =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)
 3. [X] =%l= / =%u=, =*c=, =*.=, =M-}= / =M-{=, =j=
 4. [X] =v=, =C-o=, =a=, =y=, =F=, =M-==
-5. =Z= / =c=, =A= / =Q=, =k= / =l=, =%g=, =%&=, =.=, undo marks
+5. [X] =Z= / =c=, =A= / =Q=, =k= / =l=, =%g=, =%&=, =.=, undo marks
 6. =i= (insert subdir) and everything that depends on it
 ** TODO Update docs
 - Document =vim.g.dired=, =use_evil_keymaps= and =default_keymaps= in =dired.config=
