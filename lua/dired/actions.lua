@@ -347,6 +347,33 @@ action("relsymlink_regex", "Relative symlink marked files by regexp", function(b
 	regex_op(buf, "relsymlink")
 end)
 
+-- %l / %u: rename the targets with `f(name)`.
+local function rename_case(buf, f)
+	local st, errs = states[buf], {}
+	for _, e in ipairs(targets(buf)) do
+		local new = f(e.name)
+		if new ~= e.name then
+			local dst = join(st.dir, new)
+			local ok, err = false, "target exists"
+			if u.case_insensitive or not uv.fs_lstat(dst) then
+				ok, err = move(join(st.dir, e.name), dst)
+			end
+			if not ok then
+				errs[#errs + 1] = e.name .. ": " .. tostring(err)
+			end
+		end
+		st.marks[e.name] = nil
+	end
+	refresh_all()
+	report(errs)
+end
+action("downcase", "Rename to lower case", function(buf)
+	rename_case(buf, string.lower)
+end, true)
+action("upcase", "Rename to upper case", function(buf)
+	rename_case(buf, string.upper)
+end, true)
+
 action("mkdir", "Create directory", function(buf)
 	local st = states[buf]
 	input({ prompt = "Create directory: ", completion = "dir" }, function(name)

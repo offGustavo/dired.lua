@@ -102,6 +102,8 @@ Emacs preset:
   %S          Symlink marked files by regexp               symlink_regex
   %H          Hardlink marked files by regexp              hardlink_regex
   %Y          Relative symlink marked files by regexp      relsymlink_regex
+  %l          Rename to lower case                         downcase
+  %u          Rename to upper case                         upcase
   +           Create directory                             mkdir
   (none)      Create empty file                            create_file
   M           Change mode (755, u+x,go-w, ...)             chmod
@@ -158,6 +160,8 @@ Evil preset (`use_evil_keymaps = true`):
   %S          Symlink marked files by regexp               symlink_regex
   %H          Hardlink marked files by regexp              hardlink_regex
   %Y          Relative symlink marked files by regexp      relsymlink_regex
+  %l          Rename to lower case                         downcase
+  %u          Rename to upper case                         upcase
   +           Create directory                             mkdir
   (none)      Create empty file                            create_file
   M           Change mode (755, u+x,go-w, ...)             chmod

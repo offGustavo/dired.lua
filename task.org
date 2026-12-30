@@ -102,7 +102,7 @@ Compared against Emacs dired keybinds. Status:
 | =%S=                    | =dired-do-symlink-regexp=            | Keybind  | DONE    | =symlink_regex= action                                                          |
 | =%H=                    | =dired-do-hardlink-regexp=           | Keybind  | DONE    | =hardlink_regex= action                                                         |
 | =%Y=                    | =dired-do-relsymlink-regexp=         | Keybind  | DONE    | =relsymlink_regex= action                                                       |
-| =%l= / =%u=             | =dired-downcase= / =dired-upcase=    | Keybind  | MISSING | Rename marked files to lower/upper case                                         |
+| =%l= / =%u=             | =dired-downcase= / =dired-upcase=    | Keybind  | DONE    | =downcase= / =upcase= actions                                                   |
 | =%g=                    | =dired-mark-files-containing-regexp= | Keybind  | MISSING | Mark files whose contents match                                                 |
 | =%&=                    | =dired-flag-garbage-files=           | Keybind  | MISSING | Flag =.o=, =.elc=, ... (configurable pattern)                                   |
 | =.=                     | =dired-clean-directory=              | Keybind  | MISSING | Flag numbered backups                                                           |
