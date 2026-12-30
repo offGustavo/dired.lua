@@ -46,6 +46,24 @@ function M.resolve(dir, p)
 	return M.is_abs(p) and p or M.join(dir, p)
 end
 
+-- Relative path from directory `from` to `to` (both absolute), with "..".
+function M.relpath(from, to)
+	local a = vim.split(from, "/", { trimempty = true })
+	local b = vim.split(to, "/", { trimempty = true })
+	local i = 1
+	while a[i] and a[i] == b[i] do
+		i = i + 1
+	end
+	local out = {}
+	for _ = i, #a do
+		out[#out + 1] = ".."
+	end
+	for j = i, #b do
+		out[#out + 1] = b[j]
+	end
+	return #out == 0 and "." or table.concat(out, "/")
+end
+
 -- prompts ====================================================================
 
 -- vim.ui.input that only calls `cb` with a non-empty answer.

@@ -293,15 +293,22 @@ local OPS = {
 	copy = { "Copy", copy_rec },
 	symlink = { "Symlink", uv.fs_symlink },
 	hardlink = { "Hardlink", uv.fs_link },
+	relsymlink = {
+		"Relative symlink",
+		function(src, dst)
+			return uv.fs_symlink(u.relpath(fs.dirname(dst), src), dst)
+		end,
+	},
 }
-for _, name in ipairs({ "rename", "copy", "symlink", "hardlink" }) do
+for _, name in ipairs({ "rename", "copy", "symlink", "hardlink", "relsymlink" }) do
 	local verb, op = unpack(OPS[name])
 	action(name, verb .. " (to directory or new name)", function(buf)
 		transfer(buf, targets(buf), verb, op)
 	end, true)
 end
 
--- %R / %C: rename/copy marked files by Vim regexp substitution.
+-- %R / %C / %S / %H / %Y: rename/copy/link marked files by Vim regexp
+-- substitution.
 local function regex_op(buf, name)
 	local st, verb, op = states[buf], unpack(OPS[name])
 	local list = targets(buf)
@@ -329,6 +336,15 @@ action("rename_regex", "Rename marked files by regexp", function(buf)
 end)
 action("copy_regex", "Copy marked files by regexp", function(buf)
 	regex_op(buf, "copy")
+end)
+action("symlink_regex", "Symlink marked files by regexp", function(buf)
+	regex_op(buf, "symlink")
+end)
+action("hardlink_regex", "Hardlink marked files by regexp", function(buf)
+	regex_op(buf, "hardlink")
+end)
+action("relsymlink_regex", "Relative symlink marked files by regexp", function(buf)
+	regex_op(buf, "relsymlink")
 end)
 
 action("mkdir", "Create directory", function(buf)

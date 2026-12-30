@@ -98,10 +98,10 @@ Compared against Emacs dired keybinds. Status:
 | =$= / =M-$=             | =dired-hide-subdir= / =-all=         | Keybind  | MISSING | Depends on =i=                                                                  |
 | =C-M-n= =C-M-p= =C-M-u= | =dired-next/prev/tree-up-subdir=     | Keybind  | MISSING | Depends on =i=                                                                  |
 | =y=                     | =dired-show-file-type=               | Keybind  | MISSING | Run =file= on the entry                                                         |
-| =Y=                     | =dired-do-relsymlink=                | Keybind  | MISSING | Relative symlink                                                                |
-| =%S=                    | =dired-do-symlink-regexp=            | Keybind  | MISSING | Like =%R= but symlink                                                           |
-| =%H=                    | =dired-do-hardlink-regexp=           | Keybind  | MISSING | Like =%R= but hardlink                                                          |
-| =%Y=                    | =dired-do-relsymlink-regexp=         | Keybind  | MISSING | Like =%R= but relative symlink                                                  |
+| =Y=                     | =dired-do-relsymlink=                | Keybind  | DONE    | =relsymlink= action                                                             |
+| =%S=                    | =dired-do-symlink-regexp=            | Keybind  | DONE    | =symlink_regex= action                                                          |
+| =%H=                    | =dired-do-hardlink-regexp=           | Keybind  | DONE    | =hardlink_regex= action                                                         |
+| =%Y=                    | =dired-do-relsymlink-regexp=         | Keybind  | DONE    | =relsymlink_regex= action                                                       |
 | =%l= / =%u=             | =dired-downcase= / =dired-upcase=    | Keybind  | MISSING | Rename marked files to lower/upper case                                         |
 | =%g=                    | =dired-mark-files-containing-regexp= | Keybind  | MISSING | Mark files whose contents match                                                 |
 | =%&=                    | =dired-flag-garbage-files=           | Keybind  | MISSING | Flag =.o=, =.elc=, ... (configurable pattern)                                   |
@@ -152,7 +152,7 @@ Compared against Emacs dired keybinds. Status:
 - [X] Document both presets in the =?= help, the vimdoc (=dired-keybinds=, =dired-keybinds-evil=) and the README
 ** TODO Implement missing commands (from the table), in this order
 1. [X] =dired-other-tab=, =dired-other-window=, =dired-jump-other-window= (as Lua functions plus commands)
-2. =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)
+2. [X] =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)
 3. =%l= / =%u=, =*c=, =*.=, =M-}= / =M-{=, =j=
 4. =v=, =C-o=, =a=, =y=, =F=, =M-==
 5. =Z= / =c=, =A= / =Q=, =k= / =l=, =%g=, =%&=, =.=, undo marks
