@@ -74,6 +74,7 @@ local common = {
 	A = "find_regexp",
 	Q = "find_regexp_and_replace",
 	W = "open_external",
+	N = "man",
 	q = "quit",
 	["?"] = "help",
 	["<C-x><C-q>"] = "wdired",

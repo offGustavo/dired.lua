@@ -922,6 +922,27 @@ action("show_file_type", "Show file type", function(buf)
 	end
 end)
 
+action("man", "Show file as a man page", function(buf)
+	local e = cur_entry(buf)
+	if not e or e.is_dir then
+		return
+	end
+	local path = join(states[buf].dir, e.name)
+	local width = tostring(math.min(api.nvim_win_get_width(0), 80))
+	local env = { MANPAGER = "cat", MANWIDTH = width, MAN_KEEP_FORMATTING = "" }
+	local ok, res = pcall(function()
+		return vim.system({ "man", "-l", path }, { env = env, text = true }):wait()
+	end)
+	if not ok or res.code ~= 0 then
+		return notify("man: " .. (ok and vim.trim(res.stderr or "") or tostring(res)), L.ERROR)
+	end
+	vim.cmd("vnew")
+	local out = res.stdout:gsub(".\b", "") -- drop overstrike bold/underline
+	api.nvim_buf_set_lines(0, 0, -1, false, vim.split(out, "\n"))
+	vim.bo.buftype, vim.bo.bufhidden, vim.bo.modifiable = "nofile", "wipe", false
+	vim.bo.filetype = "man"
+	pcall(api.nvim_buf_set_name, 0, "man://" .. e.name)
+end)
 action("open_external", "Open with system app", function(buf)
 	local e = cur_entry(buf)
 	if e then

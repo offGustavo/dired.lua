@@ -76,6 +76,7 @@ Compared against Emacs dired keybinds. Status:
 - =PARTIAL=: the action exists, but it has no default key or does less than Emacs
 - =SHADOWED=: the Emacs key is a Vim motion, so it is left to Vim today (decide per preset)
 - =DEFERRED=: not done in this refactor, see the notes
+- =WONTFIX=: no sensible Neovim equivalent
 - =MISSING=: not implemented
 
 | Key                     | Emacs command                        | Type     | Status  | Desc / notes                                                                                      |
@@ -119,7 +120,8 @@ Compared against Emacs dired keybinds. Status:
 | =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | DONE    | =undo=: marks and killed lines (also =C-/=), not file operations, like Emacs                      |
 | =C-u s=                 | =dired-sort-toggle-or-edit=          | Keybind  | DONE    | =[count]s= picks name / time / size / extension / reverse (no =ls= switches: listing is pure Lua) |
 | =C-x M-o=               | =dired-omit-mode=                    | Keybind  | DONE    | =toggle_omit= with the =omit= / =omit_files= options; =toggle_hidden= (dotfiles) stays unbound    |
-| =I= / =N=               | =dired-info= / =dired-man=           | Keybind  | MISSING | Low priority                                                                                      |
+| =N=                     | =dired-man=                          | Keybind  | DONE    | =man=: =man -l= into a =filetype=man= split                                                       |
+| =I=                     | =dired-info=                         | Keybind  | WONTFIX | Neovim has no Info reader                                                                         |
 
 * TODO Next tasks
 ** DONE Split =lua/dired/init.lua= into modules

@@ -135,6 +135,7 @@ Emacs preset:
   =                   Diff file with another                                           diff
   <M-=>               Diff file with its backup (file~)                                backup_diff
   y                   Show file type                                                   show_file_type
+  N                   Show file as a man page                                          man
   W                   Open with system app                                             open_external
   w                   Copy file name ([count]: absolute path)                          copy_filename
   q                   Quit                                                             quit
@@ -215,6 +216,7 @@ Evil preset (`use_evil_keymaps = true`):
   =                   Diff file with another                                           diff
   <M-=>               Diff file with its backup (file~)                                backup_diff
   gy                  Show file type                                                   show_file_type
+  N                   Show file as a man page                                          man
   W                   Open with system app                                             open_external
   gw                  Copy file name ([count]: absolute path)                          copy_filename
   q                   Quit                                                             quit
