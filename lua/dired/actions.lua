@@ -1,0 +1,515 @@
+-- Dired actions: everything a key can be bound to. Each action is
+-- { desc, run(buf), visual }, registered in display order.
+
+local api, fn, fs = vim.api, vim.fn, vim.fs
+local uv = vim.uv or vim.loop
+local band = require("bit").band
+local unpack = table.unpack or unpack
+
+local u = require("dired.util")
+local dfs = require("dired.fs")
+local B = require("dired.buffer")
+local notify, report, join, resolve, input, L = u.notify, u.report, u.join, u.resolve, u.input, u.L
+local copy_rec, move = dfs.copy_rec, dfs.move
+local states, draw, render, refresh_all = B.states, B.draw, B.render, B.refresh_all
+local cursor_to, goto_name, cur_entry, range, targets, default_dest =
+	B.cursor_to, B.goto_name, B.cur_entry, B.range, B.targets, B.default_dest
+
+local M = {}
+
+M.A, M.ORDER = {}, {}
+local A, ORDER = M.A, M.ORDER
+
+-- Register an action. `visual` = also mapped in Visual mode (acts on the range).
+local function action(name, desc, run, visual)
+	A[name] = { desc = desc, run = run, visual = visual }
+	ORDER[#ORDER + 1] = name
+end
+
+local function visit(buf, other)
+	local e = cur_entry(buf)
+	if not e then
+		return
+	end
+	local path = join(states[buf].dir, e.name)
+	if other then
+		vim.cmd(#api.nvim_tabpage_list_wins(0) == 1 and "vsplit" or "wincmd w")
+	end
+	if e.is_dir then
+		B.open(path)
+	else
+		vim.cmd("edit " .. fn.fnameescape(path))
+	end
+end
+
+action("find_file", "Visit file or directory", function(buf)
+	visit(buf, false)
+end)
+action("find_file_other_window", "Visit in other window", function(buf)
+	visit(buf, true)
+end)
+action("up_directory", "Parent directory", function(buf)
+	local dir = states[buf].dir
+	B.open(fs.dirname(dir), fs.basename(dir))
+end)
+action("revert", "Re-read directory", render)
+action("sort", "Toggle sort by name/date", function(buf)
+	local st = states[buf]
+	st.sort = st.sort == "name" and "time" or "name"
+	notify("sorted by " .. st.sort)
+	render(buf)
+end)
+action("toggle_details", "Show/hide details", function(buf)
+	local st = states[buf]
+	local e = cur_entry(buf)
+	st.details = not st.details
+	draw(buf)
+	if e then
+		goto_name(buf, e.name)
+	end
+end)
+action("toggle_hidden", "Show/hide dotfiles", function(buf)
+	states[buf].hidden = not states[buf].hidden
+	render(buf)
+end)
+
+local function dirline(buf, step)
+	local st = states[buf]
+	local i = fn.line(".") - 1 + step
+	while st.entries[i] do
+		if st.entries[i].is_dir then
+			return cursor_to(buf, i)
+		end
+		i = i + step
+	end
+end
+action("prev_dirline", "Previous directory line", function(buf)
+	dirline(buf, -1)
+end)
+action("next_dirline", "Next directory line", function(buf)
+	dirline(buf, 1)
+end)
+
+-- marks --------------------------------------------------------------------
+
+local function set_mark(buf, ch)
+	local st = states[buf]
+	local a, b, visual = range()
+	for l = a, b do
+		local e = st.entries[l - 1]
+		if e then
+			st.marks[e.name] = ch
+		end
+	end
+	draw(buf)
+	if not visual then
+		cursor_to(buf, math.min(b, #st.entries))
+	end
+end
+
+-- Mark every entry for which pred(entry) is true with `ch`.
+local function mark_if(buf, ch, pred)
+	local st, n = states[buf], 0
+	for _, e in ipairs(st.entries) do
+		if pred(e) then
+			st.marks[e.name], n = ch, n + 1
+		end
+	end
+	draw(buf)
+	notify(("%d file(s) %s"):format(n, ch == "D" and "flagged" or ch and "marked" or "unmarked"))
+end
+
+local function mark_regex(buf, ch)
+	input({ prompt = (ch == "D" and "Flag" or "Mark") .. " files (regexp): " }, function(re)
+		local ok, rx = pcall(vim.regex, re)
+		if not ok then
+			return notify("bad regexp: " .. re, L.ERROR)
+		end
+		mark_if(buf, ch, function(e)
+			return rx:match_str(e.name) ~= nil
+		end)
+	end)
+end
+
+action("mark", "Mark", function(buf)
+	set_mark(buf, "*")
+end, true)
+action("unmark", "Unmark", function(buf)
+	set_mark(buf, nil)
+end, true)
+action("unmark_backward", "Move up and unmark", function(buf)
+	local i = fn.line(".") - 2
+	if states[buf].entries[i] then
+		states[buf].marks[states[buf].entries[i].name] = nil
+		draw(buf)
+		cursor_to(buf, i)
+	end
+end)
+action("unmark_all", "Unmark all", function(buf)
+	mark_if(buf, nil, function()
+		return true
+	end)
+end)
+action("toggle_marks", "Toggle marks", function(buf)
+	local st = states[buf]
+	for _, e in ipairs(st.entries) do
+		local m = st.marks[e.name]
+		if m ~= "D" then
+			st.marks[e.name] = not m and "*" or nil
+		end
+	end
+	draw(buf)
+end)
+action("mark_executables", "Mark executables", function(buf)
+	mark_if(buf, "*", function(e)
+		return e.exec and e.type == "file"
+	end)
+end)
+action("mark_directories", "Mark directories", function(buf)
+	mark_if(buf, "*", function(e)
+		return e.is_dir
+	end)
+end)
+action("mark_symlinks", "Mark symlinks", function(buf)
+	mark_if(buf, "*", function(e)
+		return e.type == "link"
+	end)
+end)
+action("mark_regex", "Mark files matching regexp", function(buf)
+	mark_regex(buf, "*")
+end)
+action("flag", "Flag for deletion", function(buf)
+	set_mark(buf, "D")
+end, true)
+action("flag_regex", "Flag files matching regexp", function(buf)
+	mark_regex(buf, "D")
+end)
+action("flag_backups", "Flag backup files (~)", function(buf)
+	mark_if(buf, "D", function(e)
+		return e.name:sub(-1) == "~"
+	end)
+end)
+action("flag_autosaves", "Flag auto-save files (#...#)", function(buf)
+	mark_if(buf, "D", function(e)
+		return e.name:match("^#.+#$") ~= nil
+	end)
+end)
+
+-- operations ---------------------------------------------------------------
+
+local function delete_entries(buf, list)
+	if #list == 0 then
+		return
+	end
+	local st, names = states[buf], {}
+	for i = 1, math.min(#list, 8) do
+		names[i] = list[i].name
+	end
+	local more = #list > 8 and ("\n… and %d more"):format(#list - 8) or ""
+	local msg = ("Delete %d item(s)?\n%s%s"):format(#list, table.concat(names, "\n"), more)
+	if fn.confirm(msg, "&Yes\n&No", 2) ~= 1 then
+		return
+	end
+	local errs = {}
+	for _, e in ipairs(list) do
+		if fn.delete(join(st.dir, e.name), "rf") ~= 0 then
+			errs[#errs + 1] = e.name .. ": could not delete"
+		end
+		st.marks[e.name] = nil
+	end
+	refresh_all()
+	report(errs)
+end
+
+action("execute", "Delete flagged files", function(buf)
+	local st, list = states[buf], {}
+	for _, e in ipairs(st.entries) do
+		if st.marks[e.name] == "D" then
+			list[#list + 1] = e
+		end
+	end
+	if #list == 0 then
+		return notify("no files flagged for deletion")
+	end
+	delete_entries(buf, list)
+end)
+action("delete", "Delete", function(buf)
+	delete_entries(buf, targets(buf))
+end, true)
+
+-- Apply `op(src, dst)` to `list`; `dest` is a directory or (one file) a path.
+local function transfer(buf, list, verb, op)
+	if #list == 0 then
+		return
+	end
+	local st = states[buf]
+	input({
+		prompt = ("%s %d item(s) to: "):format(verb, #list),
+		default = default_dest(buf),
+		completion = "file",
+	}, function(dest)
+		dest = resolve(st.dir, dest)
+		local into_dir = fn.isdirectory(dest) == 1
+		if #list > 1 and not into_dir then
+			fn.mkdir(dest, "p")
+			into_dir = true
+		end
+		local errs = {}
+		for _, e in ipairs(list) do
+			local src = join(st.dir, e.name)
+			local dst = into_dir and join(dest, e.name) or dest
+			if dst == src or vim.startswith(dst, src .. "/") then
+				errs[#errs + 1] = e.name .. ": cannot " .. verb:lower() .. " onto/into itself"
+			elseif uv.fs_lstat(dst) then
+				errs[#errs + 1] = e.name .. ": target exists, skipped"
+			else
+				local ok, err = op(src, dst)
+				if not ok then
+					errs[#errs + 1] = e.name .. ": " .. tostring(err)
+				end
+			end
+			st.marks[e.name] = nil
+		end
+		refresh_all()
+		report(errs)
+	end)
+end
+
+local OPS = {
+	rename = { "Rename", move },
+	copy = { "Copy", copy_rec },
+	symlink = { "Symlink", uv.fs_symlink },
+	hardlink = { "Hardlink", uv.fs_link },
+}
+for _, name in ipairs({ "rename", "copy", "symlink", "hardlink" }) do
+	local verb, op = unpack(OPS[name])
+	action(name, verb .. " (to directory or new name)", function(buf)
+		transfer(buf, targets(buf), verb, op)
+	end, true)
+end
+
+-- %R / %C: rename/copy marked files by Vim regexp substitution.
+local function regex_op(buf, name)
+	local st, verb, op = states[buf], unpack(OPS[name])
+	local list = targets(buf)
+	input({ prompt = verb .. " from (regexp): " }, function(re)
+		input({ prompt = verb .. " " .. re .. " to: " }, function(rep)
+			local errs = {}
+			for _, e in ipairs(list) do
+				local new = fn.substitute(e.name, re, rep, "")
+				if new ~= e.name then
+					local dst = resolve(st.dir, new)
+					local ok, err = not uv.fs_lstat(dst) and op(join(st.dir, e.name), dst)
+					if not ok then
+						errs[#errs + 1] = e.name .. ": " .. tostring(err or "target exists")
+					end
+				end
+				st.marks[e.name] = nil
+			end
+			refresh_all()
+			report(errs)
+		end)
+	end)
+end
+action("rename_regex", "Rename marked files by regexp", function(buf)
+	regex_op(buf, "rename")
+end)
+action("copy_regex", "Copy marked files by regexp", function(buf)
+	regex_op(buf, "copy")
+end)
+
+action("mkdir", "Create directory", function(buf)
+	local st = states[buf]
+	input({ prompt = "Create directory: ", completion = "dir" }, function(name)
+		fn.mkdir(resolve(st.dir, name), "p")
+		refresh_all()
+		goto_name(buf, name:match("^[^/\\]+"))
+	end)
+end)
+
+action("create_file", "Create empty file", function(buf)
+	local st = states[buf]
+	input({ prompt = "Create file: ", completion = "file" }, function(name)
+		local path = resolve(st.dir, name)
+		fn.mkdir(fs.dirname(path), "p")
+		local fd, err = uv.fs_open(path, "wx", 420) -- 0644, fail if it exists
+		if not fd then
+			return notify(tostring(err), L.ERROR)
+		end
+		uv.fs_close(fd)
+		refresh_all()
+		goto_name(buf, name:match("^[^/\\]+"))
+	end)
+end)
+
+local function describe(list)
+	return #list == 1 and list[1].name or (#list .. " files")
+end
+
+action("chmod", "Change mode (755, u+x,go-w, ...)", function(buf)
+	local st, list = states[buf], targets(buf)
+	if #list == 0 then
+		return
+	end
+	local hint = #list == 1 and (" (%o)"):format(list[1].mode) or ""
+	input({ prompt = ("Change mode of %s%s to: "):format(describe(list), hint) }, function(s)
+		local errs = {}
+		for _, e in ipairs(list) do
+			local path = join(st.dir, e.name)
+			local stat = uv.fs_stat(path)
+			local mode = stat and u.parse_mode(s, band(stat.mode, 4095), stat.type == "directory")
+			local ok, err = false, "invalid mode '" .. s .. "'"
+			if mode then
+				ok, err = uv.fs_chmod(path, mode)
+			end
+			if not ok then
+				errs[#errs + 1] = e.name .. ": " .. tostring(err)
+			end
+		end
+		refresh_all()
+		report(errs)
+	end)
+end, true)
+
+-- Run argv (with the target paths appended) synchronously; report failures.
+local function run_on(buf, list, argv)
+	for _, e in ipairs(list) do
+		argv[#argv + 1] = join(states[buf].dir, e.name)
+	end
+	local res = vim.system(argv, { text = true }):wait()
+	refresh_all()
+	if res.code ~= 0 then
+		notify(vim.trim(res.stderr or ""), L.ERROR)
+	end
+end
+
+action("chown", "Change owner", function(buf)
+	local list = targets(buf)
+	if #list > 0 then
+		input({ prompt = "Change owner of " .. describe(list) .. " to: " }, function(s)
+			run_on(buf, list, { "chown", s })
+		end)
+	end
+end, true)
+action("chgrp", "Change group", function(buf)
+	local list = targets(buf)
+	if #list > 0 then
+		input({ prompt = "Change group of " .. describe(list) .. " to: " }, function(s)
+			run_on(buf, list, { "chgrp", s })
+		end)
+	end
+end, true)
+action("touch", "Set modification time to now", function(buf)
+	local st, now, errs = states[buf], os.time(), {}
+	for _, e in ipairs(targets(buf)) do
+		local ok, err = uv.fs_utime(join(st.dir, e.name), now, now)
+		if not ok then
+			errs[#errs + 1] = e.name .. ": " .. tostring(err)
+		end
+	end
+	refresh_all()
+	report(errs)
+end, true)
+
+-- Emacs dired-do-shell-command rules: a lone `*` gets all files (one run);
+-- else a lone `?` gets each file (one run per file); else each file is appended.
+local function shell_cmds(cmd, list)
+	local q = {}
+	for i, e in ipairs(list) do
+		q[i] = fn.shellescape(e.name)
+	end
+	local padded = " " .. cmd .. " "
+	local function sub(ch, val)
+		return vim.trim((padded:gsub("(%s)%" .. ch .. "(%s)", function(a, b)
+			return a .. val .. b
+		end)))
+	end
+	if padded:find("%s%*%s") then
+		return { sub("*", table.concat(q, " ")) }
+	end
+	local out = {}
+	for i, f in ipairs(q) do
+		out[i] = padded:find("%s%?%s") and sub("?", f) or (cmd .. " " .. f)
+	end
+	return out
+end
+
+local function shell(buf, async)
+	local st, list = states[buf], targets(buf)
+	if #list == 0 then
+		return
+	end
+	local prompt = ("%s on %s (* = all, ? = each): "):format(async and "&" or "!", describe(list))
+	input({ prompt = prompt, completion = "shellcmd" }, function(cmd)
+		for _, line in ipairs(shell_cmds(cmd, list)) do
+			local argv = { vim.o.shell }
+			vim.list_extend(argv, vim.split(vim.o.shellcmdflag, "%s+", { trimempty = true }))
+			argv[#argv + 1] = line
+			local function done(res)
+				local out = vim.trim((res.stdout or "") .. (res.stderr or ""))
+				if out ~= "" then
+					notify(out, res.code ~= 0 and L.ERROR or nil)
+				end
+				refresh_all()
+			end
+			if async then
+				vim.system(argv, { cwd = st.dir, text = true }, vim.schedule_wrap(done))
+			else
+				done(vim.system(argv, { cwd = st.dir, text = true }):wait())
+			end
+		end
+	end)
+end
+action("shell", "Shell command on files", function(buf)
+	shell(buf, false)
+end, true)
+action("async_shell", "Async shell command on files", function(buf)
+	shell(buf, true)
+end, true)
+
+action("diff", "Diff file with another", function(buf)
+	local st, e = states[buf], cur_entry(buf)
+	if not e then
+		return
+	end
+	input({ prompt = "Diff " .. e.name .. " with: ", default = default_dest(buf), completion = "file" }, function(o)
+		vim.cmd("tabedit " .. fn.fnameescape(join(st.dir, e.name)))
+		vim.cmd("vert diffsplit " .. fn.fnameescape(resolve(st.dir, o)))
+	end)
+end)
+
+action("open_external", "Open with system app", function(buf)
+	local e = cur_entry(buf)
+	if e then
+		vim.ui.open(join(states[buf].dir, e.name))
+	end
+end)
+
+action("copy_filename", "Copy file name ([count]: absolute path)", function(buf)
+	local e = cur_entry(buf)
+	if not e then
+		return
+	end
+	local text = vim.v.count > 0 and join(states[buf].dir, e.name) or e.name
+	fn.setreg('"', text)
+	pcall(fn.setreg, "+", text)
+	notify(text)
+end)
+
+action("quit", "Quit", function(buf)
+	pcall(api.nvim_buf_delete, buf, { force = true })
+end)
+
+action("help", "Show keybinds", function()
+	vim.lsp.util.open_floating_preview(
+		require("dired").keymap_doc(),
+		"",
+		{ border = "rounded", focus_id = "dired_help" }
+	)
+end)
+
+action("wdired", "Edit names/permissions as text (wdired)", function(buf)
+	require("dired.wdired").start(buf)
+end)
+
+return M

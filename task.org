@@ -121,11 +121,15 @@ Compared against Emacs dired keybinds. Status:
 | =I= / =N=             | =dired-info= / =dired-man=         | Keybind  | MISSING  | Low priority                                                      |
 
 * TODO Next tasks
-** TODO Split =lua/dired/init.lua= into modules
-- =lua/dired/config.lua=: =gen_default_config()= returning a fresh table (no shared state)
-- =lua/dired/actions.lua=: action registry (=A=, =ORDER=) and all action implementations
-- =lua/dired/keymaps.lua=: =emacs= and =evil= preset tables
-- =lua/dired/init.lua=: only =setup=, =open=, =jump=, =keymap_doc=; =require= the rest lazily
+** DONE Split =lua/dired/init.lua= into modules
+- [X] =lua/dired/util.lua=: notifications, paths, prompts, sizes, uid/gid names, permission parsing
+- [X] =lua/dired/fs.lua=: listing, recursive copy, move
+- [X] =lua/dired/buffer.lua=: buffer state, rendering, selection helpers, keymaps, =open= / =jump=
+- [X] =lua/dired/actions.lua=: action registry (=A=, =ORDER=) and all action implementations
+- [X] =lua/dired/wdired.lua=: wdired start/commit/abort
+- [X] =lua/dired/keymaps.lua=: key tables and the =?= listing (presets come later)
+- [X] =lua/dired/init.lua=: only docs, config, =setup=, =open=, =jump=, =keymap_doc=; the rest is required lazily
+- [ ] =gen_default_config()= (next task, in =init.lua= as in the spec)
 ** TODO Add =plugin/dired.lua=
 - Guard with =vim.g.loaded_dired_plugin=
 - Create =:Dired= / =:DiredJump= and the netrw hijack autocmd with lazy =require("dired")= in the callbacks
