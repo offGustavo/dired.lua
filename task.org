@@ -78,48 +78,48 @@ Compared against Emacs dired keybinds. Status:
 - =DEFERRED=: not done in this refactor, see the notes
 - =MISSING=: not implemented
 
-| Key                   | Emacs command                      | Type     | Status   | Desc / notes                                                      |
-|-----------------------+------------------------------------+----------+----------+-------------------------------------------------------------------|
-| =H=                   | =dired-do-hardlink=                | Keybind  | DONE     | Hardlink (=hardlink= action)                                      |
-| =C-x t d=             | =dired-other-tab=                  | Function | MISSING  | Open Dired in a new tab                                           |
-| =C-x 4 d=             | =dired-other-window=               | Function | MISSING  | Open Dired in another window                                      |
-| =C-x 4 C-j=           | =dired-jump-other-window=          | Function | MISSING  | =:DiredJump= in another window                                    |
-| =g= | =revert-buffer= | Keybind | DONE | Emacs preset: =g=; evil preset: =gr= |
-| =w= | =dired-copy-filename-as-kill= | Keybind | DONE | Emacs preset: =w=; evil preset: =gw= |
-| =G= | =dired-do-chgrp= | Keybind | DONE | Emacs preset: =G=; evil preset: =gG= |
-| =n= =p= =SPC= | =dired-next-line= / =previous-line= | Keybind | DONE | Emacs preset: =next_line= / =previous_line= (with [count]); evil: Vim =j= / =k= |
-| =j=                   | =dired-goto-file=                  | Keybind  | MISSING  | Prompt for a file name and move the cursor to it                  |
-| =k=                   | =dired-do-kill-lines=              | Keybind  | MISSING  | Hide marked lines from the listing (until revert)                 |
-| =l=                   | =dired-do-redisplay=               | Keybind  | MISSING  | Re-read only the marked files                                     |
-| =v=                   | =dired-view-file=                  | Keybind  | MISSING  | Open file read-only                                               |
-| =C-o=                 | =dired-display-file=               | Keybind  | MISSING  | Show file in other window, keep focus in Dired                    |
-| =a=                   | =dired-find-alternate-file=        | Keybind  | MISSING  | Visit and kill the Dired buffer                                   |
-| =i=                   | =dired-maybe-insert-subdir=        | Keybind  | MISSING  | Insert subdirectory listing in the same buffer                    |
-| =$= / =M-$=           | =dired-hide-subdir= / =-all=       | Keybind  | MISSING  | Depends on =i=                                                    |
-| =C-M-n= =C-M-p= =C-M-u= | =dired-next/prev/tree-up-subdir= | Keybind  | MISSING  | Depends on =i=                                                    |
-| =y=                   | =dired-show-file-type=             | Keybind  | MISSING  | Run =file= on the entry                                           |
-| =Y=                   | =dired-do-relsymlink=              | Keybind  | MISSING  | Relative symlink                                                  |
-| =%S=                  | =dired-do-symlink-regexp=          | Keybind  | MISSING  | Like =%R= but symlink                                             |
-| =%H=                  | =dired-do-hardlink-regexp=         | Keybind  | MISSING  | Like =%R= but hardlink                                            |
-| =%Y=                  | =dired-do-relsymlink-regexp=       | Keybind  | MISSING  | Like =%R= but relative symlink                                    |
-| =%l= / =%u=           | =dired-downcase= / =dired-upcase=  | Keybind  | MISSING  | Rename marked files to lower/upper case                           |
-| =%g=                  | =dired-mark-files-containing-regexp= | Keybind | MISSING | Mark files whose contents match                                   |
-| =%&=                  | =dired-flag-garbage-files=         | Keybind  | MISSING  | Flag =.o=, =.elc=, ... (configurable pattern)                     |
-| =.=                   | =dired-clean-directory=            | Keybind  | MISSING  | Flag numbered backups                                             |
-| =*c=                  | =dired-change-marks=               | Keybind  | MISSING  | Change mark char (e.g. =*= -> =D=)                                |
-| =*.=                  | =dired-mark-extension=             | Keybind  | MISSING  | Mark files by extension                                           |
-| =*s=                  | =dired-mark-subdir-files=          | Keybind  | MISSING  | Depends on =i=                                                    |
-| =M-}= / =M-{=         | =dired-next/prev-marked-file=      | Keybind  | MISSING  | Also =* C-n= / =* C-p=                                            |
-| =Z=                   | =dired-do-compress=                | Keybind  | MISSING  | Compress/uncompress (gzip, or unpack archives)                    |
-| =c=                   | =dired-do-compress-to=             | Keybind  | MISSING  | Archive marked files into one file                                |
-| =A=                   | =dired-do-find-regexp=             | Keybind  | MISSING  | Search marked files, results in quickfix                          |
-| =Q=                   | =dired-do-find-regexp-and-replace= | Keybind  | MISSING  | Replace in marked files (quickfix + =:cdo s///=)                  |
-| =F=                   | =dired-do-find-marked-files=       | Keybind  | MISSING  | Open all marked files                                             |
-| =M-==                 | =dired-backup-diff=                | Keybind  | MISSING  | Diff file with its backup (=file~=)                               |
-| =C-x u= / =C-_=       | =dired-undo=                       | Keybind  | MISSING  | Undo mark changes                                                 |
-| =C-u s=               | =dired-sort-toggle-or-edit=        | Keybind  | PARTIAL  | =s= toggles name/time; no way to edit sort switches               |
-| =C-x M-o=             | =dired-omit-mode=                  | Keybind  | PARTIAL  | =toggle_hidden= only hides dotfiles, no default key, no patterns  |
-| =I= / =N=             | =dired-info= / =dired-man=         | Keybind  | MISSING  | Low priority                                                      |
+| Key                     | Emacs command                        | Type     | Status  | Desc / notes                                                                    |
+|-------------------------+--------------------------------------+----------+---------+---------------------------------------------------------------------------------|
+| =H=                     | =dired-do-hardlink=                  | Keybind  | DONE    | Hardlink (=hardlink= action)                                                    |
+| =C-x t d=               | =dired-other-tab=                    | Function | MISSING | Open Dired in a new tab                                                         |
+| =C-x 4 d=               | =dired-other-window=                 | Function | MISSING | Open Dired in another window                                                    |
+| =C-x 4 C-j=             | =dired-jump-other-window=            | Function | MISSING | =:DiredJump= in another window                                                  |
+| =g=                     | =revert-buffer=                      | Keybind  | DONE    | Emacs preset: =g=; evil preset: =gr=                                            |
+| =w=                     | =dired-copy-filename-as-kill=        | Keybind  | DONE    | Emacs preset: =w=; evil preset: =gw=                                            |
+| =G=                     | =dired-do-chgrp=                     | Keybind  | DONE    | Emacs preset: =G=; evil preset: =gG=                                            |
+| =n= =p= =SPC=           | =dired-next-line= / =previous-line=  | Keybind  | DONE    | Emacs preset: =next_line= / =previous_line= (with [count]); evil: Vim =j= / =k= |
+| =j=                     | =dired-goto-file=                    | Keybind  | MISSING | Prompt for a file name and move the cursor to it                                |
+| =k=                     | =dired-do-kill-lines=                | Keybind  | MISSING | Hide marked lines from the listing (until revert)                               |
+| =l=                     | =dired-do-redisplay=                 | Keybind  | MISSING | Re-read only the marked files                                                   |
+| =v=                     | =dired-view-file=                    | Keybind  | MISSING | Open file read-only                                                             |
+| =C-o=                   | =dired-display-file=                 | Keybind  | MISSING | Show file in other window, keep focus in Dired                                  |
+| =a=                     | =dired-find-alternate-file=          | Keybind  | MISSING | Visit and kill the Dired buffer                                                 |
+| =i=                     | =dired-maybe-insert-subdir=          | Keybind  | MISSING | Insert subdirectory listing in the same buffer                                  |
+| =$= / =M-$=             | =dired-hide-subdir= / =-all=         | Keybind  | MISSING | Depends on =i=                                                                  |
+| =C-M-n= =C-M-p= =C-M-u= | =dired-next/prev/tree-up-subdir=     | Keybind  | MISSING | Depends on =i=                                                                  |
+| =y=                     | =dired-show-file-type=               | Keybind  | MISSING | Run =file= on the entry                                                         |
+| =Y=                     | =dired-do-relsymlink=                | Keybind  | MISSING | Relative symlink                                                                |
+| =%S=                    | =dired-do-symlink-regexp=            | Keybind  | MISSING | Like =%R= but symlink                                                           |
+| =%H=                    | =dired-do-hardlink-regexp=           | Keybind  | MISSING | Like =%R= but hardlink                                                          |
+| =%Y=                    | =dired-do-relsymlink-regexp=         | Keybind  | MISSING | Like =%R= but relative symlink                                                  |
+| =%l= / =%u=             | =dired-downcase= / =dired-upcase=    | Keybind  | MISSING | Rename marked files to lower/upper case                                         |
+| =%g=                    | =dired-mark-files-containing-regexp= | Keybind  | MISSING | Mark files whose contents match                                                 |
+| =%&=                    | =dired-flag-garbage-files=           | Keybind  | MISSING | Flag =.o=, =.elc=, ... (configurable pattern)                                   |
+| =.=                     | =dired-clean-directory=              | Keybind  | MISSING | Flag numbered backups                                                           |
+| =*c=                    | =dired-change-marks=                 | Keybind  | MISSING | Change mark char (e.g. =*= -> =D=)                                              |
+| =*.=                    | =dired-mark-extension=               | Keybind  | MISSING | Mark files by extension                                                         |
+| =*s=                    | =dired-mark-subdir-files=            | Keybind  | MISSING | Depends on =i=                                                                  |
+| =M-}= / =M-{=           | =dired-next/prev-marked-file=        | Keybind  | MISSING | Also =* C-n= / =* C-p=                                                          |
+| =Z=                     | =dired-do-compress=                  | Keybind  | MISSING | Compress/uncompress (gzip, or unpack archives)                                  |
+| =c=                     | =dired-do-compress-to=               | Keybind  | MISSING | Archive marked files into one file                                              |
+| =A=                     | =dired-do-find-regexp=               | Keybind  | MISSING | Search marked files, results in quickfix                                        |
+| =Q=                     | =dired-do-find-regexp-and-replace=   | Keybind  | MISSING | Replace in marked files (quickfix + =:cdo s///=)                                |
+| =F=                     | =dired-do-find-marked-files=         | Keybind  | MISSING | Open all marked files                                                           |
+| =M-==                   | =dired-backup-diff=                  | Keybind  | MISSING | Diff file with its backup (=file~=)                                             |
+| =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | MISSING | Undo mark changes                                                               |
+| =C-u s=                 | =dired-sort-toggle-or-edit=          | Keybind  | PARTIAL | =s= toggles name/time; no way to edit sort switches                             |
+| =C-x M-o=               | =dired-omit-mode=                    | Keybind  | PARTIAL | =toggle_hidden= only hides dotfiles, no default key, no patterns                |
+| =I= / =N=               | =dired-info= / =dired-man=           | Keybind  | MISSING | Low priority                                                                    |
 
 * TODO Next tasks
 ** DONE Split =lua/dired/init.lua= into modules
