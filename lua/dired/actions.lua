@@ -73,6 +73,19 @@ action("toggle_hidden", "Show/hide dotfiles", function(buf)
 	render(buf)
 end)
 
+-- Move [count] entries down (step 1) or up (step -1), onto the file name.
+local function move_line(buf, step)
+	local n = #states[buf].entries
+	local i = fn.line(".") - 1 + step * math.max(vim.v.count, 1)
+	cursor_to(buf, math.max(1, math.min(i, n)))
+end
+action("next_line", "Next line", function(buf)
+	move_line(buf, 1)
+end)
+action("previous_line", "Previous line", function(buf)
+	move_line(buf, -1)
+end)
+
 local function dirline(buf, step)
 	local st = states[buf]
 	local i = fn.line(".") - 1 + step

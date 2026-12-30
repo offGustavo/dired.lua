@@ -40,21 +40,30 @@
 ---
 ---@toc
 
---- Default keybinds follow Emacs dired. Keys that would shadow core Vim
---- motions (`h j k l w b n p v g G <Space> <C-o>`) are left to Vim: Emacs `g`
---- (revert) is `gr` and Emacs `w` (copy file name) is `gw`.
+--- Keybinds come from a preset, chosen in |dired.config|:
+---
+--- - Emacs (default): the Emacs dired keys, including the ones that shadow
+---   Vim motions (`g` revert, `w` copy file name, `G` chgrp, `n`/`p`/`<Space>`
+---   move by line).
+--- - Evil (`use_evil_keymaps = true`): keeps Vim motions, the clashing keys
+---   move under `g` (`gr`, `gw`, `gG`) and `-` goes to the parent directory.
+---
+--- `keys` is merged over the preset; `default_keymaps = false` maps only
+--- `keys`. Keys use the action names of the last column; actions without a
+--- key show `(none)`.
 ---
 --- File operations (rename, copy, delete, chmod, shell, ...) act on the
 --- `*`-marked files if there are any, else on the file under the cursor, or
 --- on the Visual selection.
 ---
---- Every key is configurable through `keys` in |dired.config|, using the
---- action names of the last column. Actions without a default key show
---- `(none)`.
----
----@eval return require("dired")._help_section("keys")
+--- Emacs preset:
+---@eval return require("dired")._help_section("keys", "emacs")
 ---@tag dired-keybinds
 ---@toc_entry Keybinds
+
+--- Evil preset (`use_evil_keymaps = true`):
+---@eval return require("dired")._help_section("keys", "evil")
+---@tag dired-keybinds-evil
 
 --- `C-x C-q` makes the whole buffer editable. When the changes are committed:
 ---
@@ -95,9 +104,10 @@ local M = {}
 --- Options, merged into these defaults by |dired.setup()|.
 ---
 --- `keys` and `wdired_keys` map a {lhs} to an action name from
---- |dired-keybinds| and |dired-wdired|. Set a {lhs} to `false` to disable it.
---- Example: >lua
+--- |dired-keybinds| and |dired-wdired|, over the preset. Set a {lhs} to
+--- `false` to disable it. Example: >lua
 ---   require("dired").setup({
+---     use_evil_keymaps = true,
 ---     keys = {
 ---       gr = false,          -- disable a default
 ---       g = "revert",        -- remap
@@ -119,62 +129,15 @@ local defaults = {
 	sort = "name", -- "name" | "time"
 	details = true, -- show permissions/owner/group/size/date
 	hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
-	-- lhs -> action name, see |dired-keybinds|
-	keys = {
-		["<CR>"] = "find_file",
-		e = "find_file",
-		f = "find_file",
-		o = "find_file_other_window",
-		["^"] = "up_directory",
-		gr = "revert", -- Emacs: g
-		s = "sort",
-		["("] = "toggle_details",
-		["<"] = "prev_dirline",
-		[">"] = "next_dirline",
-		m = "mark",
-		u = "unmark",
-		["<BS>"] = "unmark_backward",
-		U = "unmark_all",
-		["*!"] = "unmark_all",
-		t = "toggle_marks",
-		["*t"] = "toggle_marks",
-		["**"] = "mark_executables",
-		["*/"] = "mark_directories",
-		["*@"] = "mark_symlinks",
-		["%m"] = "mark_regex",
-		["*%"] = "mark_regex",
-		d = "flag",
-		["%d"] = "flag_regex",
-		["~"] = "flag_backups",
-		["#"] = "flag_autosaves",
-		x = "execute",
-		D = "delete",
-		R = "rename",
-		C = "copy",
-		S = "symlink",
-		H = "hardlink",
-		["%R"] = "rename_regex",
-		["%C"] = "copy_regex",
-		["+"] = "mkdir",
-		M = "chmod",
-		O = "chown",
-		T = "touch",
-		["!"] = "shell",
-		X = "shell",
-		["&"] = "async_shell",
-		["="] = "diff",
-		W = "open_external",
-		gw = "copy_filename", -- Emacs: w
-		q = "quit",
-		["?"] = "help",
-		["<C-x><C-q>"] = "wdired",
-	},
-	wdired_keys = {
-		["<C-c><C-c>"] = "commit",
-		["<C-x><C-s>"] = "commit",
-		["<C-c><C-k>"] = "abort",
-		["<C-c><Esc>"] = "abort",
-	},
+	-- keymaps of |dired-keybinds|: the Emacs preset, or the Vim friendly one
+	-- with `use_evil_keymaps`. `default_keymaps = false` maps only `keys` and
+	-- `wdired_keys`.
+	default_keymaps = true,
+	use_evil_keymaps = false,
+	-- lhs -> action name, merged over the preset, see |dired-keybinds|
+	keys = {},
+	-- lhs -> action name, merged over the preset, see |dired-wdired|
+	wdired_keys = {},
 }
 --minidoc_afterlines_end
 
@@ -285,10 +248,13 @@ function M.keymap_doc()
 	return out
 end
 
--- Used by `@eval` in the help file (scripts/minidoc.lua).
+-- Used by `@eval` in the help file (scripts/minidoc.lua): the keybinds of
+-- `which`, of the given preset (default: the current config).
 ---@private
-function M._help_section(which)
-	return ">text\n" .. table.concat(require("dired.keymaps").lines(which), "\n") .. "\n<"
+function M._help_section(which, preset)
+	local km = require("dired.keymaps")
+	local keys = preset and km.presets[preset]
+	return ">text\n" .. table.concat(km.lines(which, keys), "\n") .. "\n<"
 end
 
 return M

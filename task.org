@@ -75,6 +75,7 @@ Compared against Emacs dired keybinds. Status:
 - =DONE=: implemented with the Emacs key
 - =PARTIAL=: the action exists, but it has no default key or does less than Emacs
 - =SHADOWED=: the Emacs key is a Vim motion, so it is left to Vim today (decide per preset)
+- =DEFERRED=: not done in this refactor, see the notes
 - =MISSING=: not implemented
 
 | Key                   | Emacs command                      | Type     | Status   | Desc / notes                                                      |
@@ -83,10 +84,10 @@ Compared against Emacs dired keybinds. Status:
 | =C-x t d=             | =dired-other-tab=                  | Function | MISSING  | Open Dired in a new tab                                           |
 | =C-x 4 d=             | =dired-other-window=               | Function | MISSING  | Open Dired in another window                                      |
 | =C-x 4 C-j=           | =dired-jump-other-window=          | Function | MISSING  | =:DiredJump= in another window                                    |
-| =g=                   | =revert-buffer=                    | Keybind  | SHADOWED | Bound to =gr= today                                               |
-| =w=                   | =dired-copy-filename-as-kill=      | Keybind  | SHADOWED | Bound to =gw= today                                               |
-| =G=                   | =dired-do-chgrp=                   | Keybind  | PARTIAL  | =chgrp= action exists, no default key                             |
-| =n= =p= =SPC=         | =dired-next-line= / =previous-line= | Keybind | SHADOWED | Left to Vim =j= / =k=                                             |
+| =g= | =revert-buffer= | Keybind | DONE | Emacs preset: =g=; evil preset: =gr= |
+| =w= | =dired-copy-filename-as-kill= | Keybind | DONE | Emacs preset: =w=; evil preset: =gw= |
+| =G= | =dired-do-chgrp= | Keybind | DONE | Emacs preset: =G=; evil preset: =gG= |
+| =n= =p= =SPC= | =dired-next-line= / =previous-line= | Keybind | DONE | Emacs preset: =next_line= / =previous_line= (with [count]); evil: Vim =j= / =k= |
 | =j=                   | =dired-goto-file=                  | Keybind  | MISSING  | Prompt for a file name and move the cursor to it                  |
 | =k=                   | =dired-do-kill-lines=              | Keybind  | MISSING  | Hide marked lines from the listing (until revert)                 |
 | =l=                   | =dired-do-redisplay=               | Keybind  | MISSING  | Re-read only the marked files                                     |
@@ -142,11 +143,13 @@ Compared against Emacs dired keybinds. Status:
 - [X] Measure before/after: loading the plugin (=setup()=) took 0.93 ms, now 0.19 ms (avg of 50 runs)
 - [X] =plugin/dired.lua= only loads =lua/dired/init.lua=; util, fs, buffer, actions and wdired load on the first =:Dired=
 - [X] Highlights are defined when =dired.buffer= first loads, not at startup
-** TODO Keymap presets
-- Default preset: exact Emacs keys (=g= revert, =w= copy filename, =G= chgrp, ...), see SHADOWED rows in the table
-- =use_evil_keymaps = true=: Vim-friendly preset (keep =j k l h w b n G= for Vim, move clashing actions to =g=-prefixed keys)
-- =default_keymaps = false= disables both presets, so only =keys= is mapped (the Setup example above says =true=; it should be =false=)
-- Document both presets in the =?= help and the vimdoc
+** DONE Keymap presets
+- [X] Default preset: exact Emacs keys (=g= revert, =w= copy filename, =G= chgrp, =n= / =p= / =SPC= lines)
+- [X] =use_evil_keymaps = true=: Vim-friendly preset (keeps Vim motions, clashing actions move to =gr=, =gw=, =gG=; =-= goes up)
+- [X] =default_keymaps = false= disables the presets (Dired and wdired), so only =keys= / =wdired_keys= are mapped
+  (the Setup example above says =true=; it should be =false=)
+- [X] =keys= / =wdired_keys= default to ={}= and are merged over the preset (=lua/dired/keymaps.lua=)
+- [X] Document both presets in the =?= help, the vimdoc (=dired-keybinds=, =dired-keybinds-evil=) and the README
 ** TODO Implement missing commands (from the table), in this order
 1. =dired-other-tab=, =dired-other-window=, =dired-jump-other-window= (as Lua functions plus commands)
 2. =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)

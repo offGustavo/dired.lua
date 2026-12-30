@@ -47,6 +47,7 @@ are merged over the defaults, =setup()= options win.
     sort = "name", -- "name" | "time"
     details = true,
     hijack_netrw = true,
+    use_evil_keymaps = true, -- Vim friendly keys, see Keybinds
     keys = {
       gr = false,              -- disable a default
       g = "revert",            -- remap
@@ -59,10 +60,10 @@ are merged over the defaults, =setup()= options win.
 
 ** Keybinds
 
-These are the Emacs dired defaults. Keys that would shadow core Vim motions
-(=h j k l w b n p v g G SPC C-o=) are left to Vim: =g= (revert) moves to =gr=
-and =w= (copy file name) moves to =gw=. Press =?= in a Dired buffer to see them,
-and =:help dired= for the full documentation.
+The default preset is Emacs dired, including the keys that shadow Vim motions
+(=g= revert, =w= copy file name, =G= chgrp, =n= / =p= / =SPC= move by line).
+Press =?= in a Dired buffer to see them, and =:help dired= for the full
+documentation.
 
 #+NAME: keybinds
 #+BEGIN_SRC text
@@ -70,10 +71,12 @@ Dired:
   <CR> e f    Visit file or directory                  find_file
   o           Visit in other window                    find_file_other_window
   ^           Parent directory                         up_directory
-  gr          Re-read directory                        revert
+  g           Re-read directory                        revert
   s           Toggle sort by name/date                 sort
   (           Show/hide details                        toggle_details
   (none)      Show/hide dotfiles                       toggle_hidden
+  <Space> n   Next line                                next_line
+  p           Previous line                            previous_line
   <           Previous directory line                  prev_dirline
   >           Next directory line                      next_dirline
   m           Mark                                     mark
@@ -101,7 +104,67 @@ Dired:
   (none)      Create empty file                        create_file
   M           Change mode (755, u+x,go-w, ...)         chmod
   O           Change owner                             chown
-  (none)      Change group                             chgrp
+  G           Change group                             chgrp
+  T           Set modification time to now             touch
+  ! X         Shell command on files                   shell
+  &           Async shell command on files             async_shell
+  =           Diff file with another                   diff
+  W           Open with system app                     open_external
+  w           Copy file name ([count]: absolute path)  copy_filename
+  q           Quit                                     quit
+  ?           Show keybinds                            help
+  <C-x><C-q>  Edit names/permissions as text (wdired)  wdired
+
+wdired:
+  <C-c><C-c> <C-x><C-s>  Apply changes    commit
+  <C-c><C-k> <C-c><Esc>  Discard changes  abort
+  :w                     Apply changes
+#+END_SRC
+
+With =use_evil_keymaps = true= Vim motions are kept: the clashing keys move
+under =g= (=gr=, =gw=, =gG=) and =-= goes to the parent directory. With
+=default_keymaps = false= only your =keys= are mapped.
+
+#+NAME: evil-keybinds
+#+BEGIN_SRC text
+Dired (use_evil_keymaps = true):
+  <CR> e f    Visit file or directory                  find_file
+  o           Visit in other window                    find_file_other_window
+  - ^         Parent directory                         up_directory
+  gr          Re-read directory                        revert
+  s           Toggle sort by name/date                 sort
+  (           Show/hide details                        toggle_details
+  (none)      Show/hide dotfiles                       toggle_hidden
+  (none)      Next line                                next_line
+  (none)      Previous line                            previous_line
+  <           Previous directory line                  prev_dirline
+  >           Next directory line                      next_dirline
+  m           Mark                                     mark
+  u           Unmark                                   unmark
+  <BS>        Move up and unmark                       unmark_backward
+  *! U        Unmark all                               unmark_all
+  *t t        Toggle marks                             toggle_marks
+  **          Mark executables                         mark_executables
+  */          Mark directories                         mark_directories
+  *@          Mark symlinks                            mark_symlinks
+  %m *%       Mark files matching regexp               mark_regex
+  d           Flag for deletion                        flag
+  %d          Flag files matching regexp               flag_regex
+  ~           Flag backup files (~)                    flag_backups
+  #           Flag auto-save files (#...#)             flag_autosaves
+  x           Delete flagged files                     execute
+  D           Delete                                   delete
+  R           Rename (to directory or new name)        rename
+  C           Copy (to directory or new name)          copy
+  S           Symlink (to directory or new name)       symlink
+  H           Hardlink (to directory or new name)      hardlink
+  %R          Rename marked files by regexp            rename_regex
+  %C          Copy marked files by regexp              copy_regex
+  +           Create directory                         mkdir
+  (none)      Create empty file                        create_file
+  M           Change mode (755, u+x,go-w, ...)         chmod
+  O           Change owner                             chown
+  gG          Change group                             chgrp
   T           Set modification time to now             touch
   ! X         Shell command on files                   shell
   &           Async shell command on files             async_shell
@@ -111,9 +174,4 @@ Dired:
   q           Quit                                     quit
   ?           Show keybinds                            help
   <C-x><C-q>  Edit names/permissions as text (wdired)  wdired
-
-wdired:
-  <C-c><C-c> <C-x><C-s>  Apply changes    commit
-  <C-c><C-k> <C-c><Esc>  Discard changes  abort
-  :w                     Apply changes
 #+END_SRC
