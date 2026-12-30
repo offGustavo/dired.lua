@@ -35,6 +35,13 @@ function M.define_hl()
 	end
 end
 
+-- Highlights are defined when the first Dired buffer opens, not at startup.
+M.define_hl()
+api.nvim_create_autocmd("ColorScheme", {
+	group = api.nvim_create_augroup("dired_hl", { clear = true }),
+	callback = M.define_hl,
+})
+
 -- Write the listing of st.entries into the buffer (no disk access).
 function M.draw(buf)
 	local st = states[buf]

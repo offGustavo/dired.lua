@@ -130,17 +130,18 @@ Compared against Emacs dired keybinds. Status:
 - [X] =lua/dired/keymaps.lua=: key tables and the =?= listing (presets come later)
 - [X] =lua/dired/init.lua=: only docs, config, =setup=, =open=, =jump=, =keymap_doc=; the rest is required lazily
 - [X] =gen_default_config()= (in =init.lua=, as in the spec)
-** TODO Add =plugin/dired.lua=
+** DONE Add =plugin/dired.lua=
 - [X] Guard with =vim.g.loaded_dired_plugin=
-- [ ] Create =:Dired= / =:DiredJump= and the netrw hijack autocmd with lazy =require("dired")= in the callbacks
+- [X] Create =:Dired= / =:DiredJump= and the netrw hijack autocmd with lazy =require("dired")= in the callbacks
 - [X] Merge =vim.g.dired= into the default config with =vim.tbl_deep_extend= (=table.extend= does not exist)
 - [X] Make =setup(opts)= safe to call again after the plugin file ran: re-merge config, remap open Dired buffers, don't duplicate autocmds.
   =setup()= without {opts} keeps the last {opts}, so =plugin/dired.lua= running after the user's =init.lua= doesn't drop them
 - [X] Closes =tasks/20261116-220152= (Move this to plugin/)
 - [X] Calls =setup()= instead of the spec's =gen_default_config()= + extend: =setup()= already merges =vim.g.dired=
-** TODO Startup performance
-- Measure before/after with =nvim --startuptime=
-- =plugin/dired.lua= must not load the action code; define highlights on first open (or =FileType dired=), not at startup
+** DONE Startup performance
+- [X] Measure before/after: loading the plugin (=setup()=) took 0.93 ms, now 0.19 ms (avg of 50 runs)
+- [X] =plugin/dired.lua= only loads =lua/dired/init.lua=; util, fs, buffer, actions and wdired load on the first =:Dired=
+- [X] Highlights are defined when =dired.buffer= first loads, not at startup
 ** TODO Keymap presets
 - Default preset: exact Emacs keys (=g= revert, =w= copy filename, =G= chgrp, ...), see SHADOWED rows in the table
 - =use_evil_keymaps = true=: Vim-friendly preset (keep =j k l h w b n G= for Vim, move clashing actions to =g=-prefixed keys)

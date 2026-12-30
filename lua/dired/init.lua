@@ -216,10 +216,6 @@ function M.setup(opts)
 	end
 	local g = api.nvim_create_augroup("dired", { clear = true })
 
-	local define_hl = require("dired.buffer").define_hl
-	define_hl()
-	api.nvim_create_autocmd("ColorScheme", { group = g, callback = define_hl })
-
 	api.nvim_create_user_command("Dired", function(o)
 		M.open(o.args ~= "" and o.args or nil)
 	end, { nargs = "?", complete = "dir", desc = "Open Dired" })
