@@ -97,7 +97,18 @@ action("up_directory", "Parent directory", function(buf)
 	local dir = states[buf].dir
 	B.open(fs.dirname(dir), fs.basename(dir))
 end)
-action("revert", "Re-read directory", render)
+action("revert", "Re-read directory (shows killed lines)", function(buf)
+	states[buf].killed = {}
+	render(buf)
+end)
+action("redisplay", "Re-read files, keep killed lines", render)
+action("kill_lines", "Hide lines until revert", function(buf)
+	local st = states[buf]
+	for _, e in ipairs(targets(buf)) do
+		st.killed[e.name], st.marks[e.name] = true, nil
+	end
+	render(buf)
+end, true)
 action("sort", "Toggle sort by name/date", function(buf)
 	local st = states[buf]
 	st.sort = st.sort == "name" and "time" or "name"

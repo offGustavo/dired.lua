@@ -89,8 +89,8 @@ Compared against Emacs dired keybinds. Status:
 | =G=                     | =dired-do-chgrp=                     | Keybind  | DONE    | Emacs preset: =G=; evil preset: =gG=                                                         |
 | =n= =p= =SPC=           | =dired-next-line= / =previous-line=  | Keybind  | DONE    | Emacs preset: =next_line= / =previous_line= (with [count]); evil: Vim =j= / =k=              |
 | =j=                     | =dired-goto-file=                    | Keybind  | DONE    | =goto_file=; evil preset: =J=                                                                |
-| =k=                     | =dired-do-kill-lines=                | Keybind  | MISSING | Hide marked lines from the listing (until revert)                                            |
-| =l=                     | =dired-do-redisplay=                 | Keybind  | MISSING | Re-read only the marked files                                                                |
+| =k=                     | =dired-do-kill-lines=                | Keybind  | DONE    | =kill_lines=, hidden until revert (=g=); evil preset: =K=                                    |
+| =l=                     | =dired-do-redisplay=                 | Keybind  | DONE    | =redisplay=: re-reads the whole directory but keeps killed lines; evil preset: =gl=          |
 | =v=                     | =dired-view-file=                    | Keybind  | DONE    | =view_file= (=:view=); evil preset: =go=                                                     |
 | =C-o=                   | =dired-display-file=                 | Keybind  | DONE    | =display_file=; evil preset: =gO=                                                            |
 | =a=                     | =dired-find-alternate-file=          | Keybind  | DONE    | =find_alternate_file=                                                                        |

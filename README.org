@@ -75,7 +75,9 @@ Dired:
   <C-o>         Show in other window, stay here                                  display_file
   F             Visit marked files ([count]: in the background)                  find_marked_files
   ^             Parent directory                                                 up_directory
-  g             Re-read directory                                                revert
+  g             Re-read directory (shows killed lines)                           revert
+  l             Re-read files, keep killed lines                                 redisplay
+  k             Hide lines until revert                                          kill_lines
   s             Toggle sort by name/date                                         sort
   (             Show/hide details                                                toggle_details
   (none)        Show/hide dotfiles                                               toggle_hidden
@@ -156,7 +158,9 @@ Dired (use_evil_keymaps = true):
   gO            Show in other window, stay here                                  display_file
   F             Visit marked files ([count]: in the background)                  find_marked_files
   - ^           Parent directory                                                 up_directory
-  gr            Re-read directory                                                revert
+  gr            Re-read directory (shows killed lines)                           revert
+  gl            Re-read files, keep killed lines                                 redisplay
+  K             Hide lines until revert                                          kill_lines
   s             Toggle sort by name/date                                         sort
   (             Show/hide details                                                toggle_details
   (none)        Show/hide dotfiles                                               toggle_hidden

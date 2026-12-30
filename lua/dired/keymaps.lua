@@ -85,6 +85,8 @@ M.presets = {
 		v = "view_file",
 		["<C-o>"] = "display_file",
 		y = "show_file_type",
+		k = "kill_lines",
+		l = "redisplay",
 	}),
 	-- Keeps Vim motions; the clashing Emacs keys move under `g`.
 	evil = vim.tbl_extend("error", common, {
@@ -96,6 +98,8 @@ M.presets = {
 		go = "view_file",
 		gO = "display_file",
 		gy = "show_file_type",
+		K = "kill_lines",
+		gl = "redisplay",
 	}),
 }
 

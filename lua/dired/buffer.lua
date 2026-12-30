@@ -15,7 +15,7 @@ local function config()
 end
 
 M.ns = api.nvim_create_namespace("dired")
--- [bufnr] = { dir, entries, marks, sort, hidden, details, wdired, mapped }
+-- [bufnr] = { dir, entries, marks, killed, sort, hidden, details, wdired, mapped }
 M.states = {}
 local states = M.states
 
@@ -131,6 +131,10 @@ function M.render(buf)
 		notify("cannot read " .. st.dir .. ": " .. tostring(err), L.ERROR)
 		entries = {}
 	end
+	-- lines hidden with kill_lines stay hidden until revert
+	entries = vim.tbl_filter(function(e)
+		return not st.killed[e.name]
+	end, entries)
 	local win = fn.bufwinid(buf)
 	local keep = win ~= -1 and st.entries[api.nvim_win_get_cursor(win)[1] - 1]
 
@@ -253,6 +257,7 @@ local function new_buffer(dir, name)
 		dir = dir,
 		entries = {},
 		marks = {},
+		killed = {},
 		mapped = {},
 		sort = c.sort,
 		hidden = c.show_hidden,
