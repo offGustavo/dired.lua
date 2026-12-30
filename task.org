@@ -106,10 +106,10 @@ Compared against Emacs dired keybinds. Status:
 | =%g=                    | =dired-mark-files-containing-regexp= | Keybind  | MISSING | Mark files whose contents match                                                 |
 | =%&=                    | =dired-flag-garbage-files=           | Keybind  | MISSING | Flag =.o=, =.elc=, ... (configurable pattern)                                   |
 | =.=                     | =dired-clean-directory=              | Keybind  | MISSING | Flag numbered backups                                                           |
-| =*c=                    | =dired-change-marks=                 | Keybind  | MISSING | Change mark char (e.g. =*= -> =D=)                                              |
-| =*.=                    | =dired-mark-extension=               | Keybind  | MISSING | Mark files by extension                                                         |
+| =*c=                    | =dired-change-marks=                 | Keybind  | DONE    | =change_marks= action (prompts for the old and new mark)                        |
+| =*.=                    | =dired-mark-extension=               | Keybind  | DONE    | =mark_extension= action (space separated list)                                  |
 | =*s=                    | =dired-mark-subdir-files=            | Keybind  | MISSING | Depends on =i=                                                                  |
-| =M-}= / =M-{=           | =dired-next/prev-marked-file=        | Keybind  | MISSING | Also =* C-n= / =* C-p=                                                          |
+| =M-}= / =M-{=           | =dired-next/prev-marked-file=        | Keybind  | DONE    | =next_marked= / =prev_marked=, also =* C-n= / =* C-p=, wrap around              |
 | =Z=                     | =dired-do-compress=                  | Keybind  | MISSING | Compress/uncompress (gzip, or unpack archives)                                  |
 | =c=                     | =dired-do-compress-to=               | Keybind  | MISSING | Archive marked files into one file                                              |
 | =A=                     | =dired-do-find-regexp=               | Keybind  | MISSING | Search marked files, results in quickfix                                        |

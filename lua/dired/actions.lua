@@ -208,6 +208,62 @@ action("flag_autosaves", "Flag auto-save files (#...#)", function(buf)
 	end)
 end)
 
+action("change_marks", "Change mark character (*c)", function(buf)
+	input({ prompt = "Change mark (SPC = unmarked files): " }, function(old)
+		input({ prompt = ("Change %q marks to (SPC = unmark): "):format(old) }, function(new)
+			if #old ~= 1 or #new ~= 1 then
+				return notify("a mark is one character", L.ERROR)
+			end
+			local st = states[buf]
+			for _, e in ipairs(st.entries) do
+				if (st.marks[e.name] or " ") == old then
+					st.marks[e.name] = new ~= " " and new or nil
+				end
+			end
+			draw(buf)
+		end)
+	end)
+end)
+action("mark_extension", "Mark files by extension", function(buf)
+	input({ prompt = "Mark extension(s): " }, function(s)
+		local exts = vim.split(s, "%s+", { trimempty = true })
+		mark_if(buf, "*", function(e)
+			for _, x in ipairs(exts) do
+				if vim.endswith(e.name, "." .. x:gsub("^%.", "")) then
+					return true
+				end
+			end
+		end)
+	end)
+end)
+
+-- Move to the [count]th next (step 1) or previous (step -1) marked line,
+-- wrapping around.
+local function marked_line(buf, step)
+	local st = states[buf]
+	local n, i = #st.entries, math.max(fn.line(".") - 1, 1)
+	if n == 0 then
+		return
+	end
+	for _ = 1, math.max(vim.v.count, 1) do
+		local j = i
+		repeat
+			j = (j - 1 + step) % n + 1
+		until st.marks[st.entries[j].name] or j == i
+		if not st.marks[st.entries[j].name] then
+			return notify("no marked files")
+		end
+		i = j
+	end
+	cursor_to(buf, i)
+end
+action("next_marked", "Next marked file", function(buf)
+	marked_line(buf, 1)
+end)
+action("prev_marked", "Previous marked file", function(buf)
+	marked_line(buf, -1)
+end)
+
 -- operations ---------------------------------------------------------------
 
 local function delete_entries(buf, list)
