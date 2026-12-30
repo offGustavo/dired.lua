@@ -15,10 +15,17 @@
 --- they are entered.
 ---
 --- # Setup ~
+--- No setup is needed: `plugin/dired.lua` calls |dired.setup()|. Options
+--- (see |dired.config|) go in `vim.g.dired`, set before plugins load, or in
+--- `require("dired").setup()`:
 --- >lua
----   require("dired").setup() -- see |dired.config| for the options
+---   vim.g.dired = { sort = "time" }
+---   -- or
+---   require("dired").setup({ sort = "time" })
 ---   vim.keymap.set("n", "<C-x><C-j>", "<Cmd>DiredJump<CR>")
 --- <
+--- Set `vim.g.loaded_dired_plugin = true` to disable the plugin.
+---
 --- With `hijack_netrw` (the default) |dired.setup()| stops netrw and the
 --- builtin `nvim.dir` listing, so `:edit some/dir` and `nvim some/dir` open
 --- Dired.
@@ -188,8 +195,6 @@ M.config = M.gen_default_config()
 -- The last {opts} given to setup(), kept when setup() is called again without
 -- them (plugin/dired.lua calls it after the user's init.lua).
 local user_opts
-
--- TASK(20261116-220152): Move this to plugin/
 
 ---@signature dired.setup(opts)
 ---@text

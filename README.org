@@ -25,15 +25,22 @@ wdired (=C-x C-q=) the whole buffer is editable. When you commit:
 
 #+BEGIN_SRC lua
   vim.pack.add({ "https://github.com/offGustavo/dired.lua" })
-  require("dired").setup()
 #+END_SRC
+
+That's it: =plugin/dired.lua= calls =require("dired").setup()= for you. Set
+=vim.g.loaded_dired_plugin = true= to disable it.
 
 With =hijack_netrw = true= (the default), =setup()= turns off =netrw= and the
 builtin =nvim.dir= listing, so =:e some/dir= and =nvim some/dir= open Dired.
 
 ** Configuration
 
+Options go in =vim.g.dired= (set it before plugins load) or in =setup()=. Both
+are merged over the defaults, =setup()= options win.
+
 #+BEGIN_SRC lua
+  vim.g.dired = { sort = "time" }
+  -- or
   require("dired").setup({
     show_hidden = true,
     group_dirs = true,

@@ -131,12 +131,13 @@ Compared against Emacs dired keybinds. Status:
 - [X] =lua/dired/init.lua=: only docs, config, =setup=, =open=, =jump=, =keymap_doc=; the rest is required lazily
 - [X] =gen_default_config()= (in =init.lua=, as in the spec)
 ** TODO Add =plugin/dired.lua=
-- [ ] Guard with =vim.g.loaded_dired_plugin=
+- [X] Guard with =vim.g.loaded_dired_plugin=
 - [ ] Create =:Dired= / =:DiredJump= and the netrw hijack autocmd with lazy =require("dired")= in the callbacks
 - [X] Merge =vim.g.dired= into the default config with =vim.tbl_deep_extend= (=table.extend= does not exist)
 - [X] Make =setup(opts)= safe to call again after the plugin file ran: re-merge config, remap open Dired buffers, don't duplicate autocmds.
   =setup()= without {opts} keeps the last {opts}, so =plugin/dired.lua= running after the user's =init.lua= doesn't drop them
-- [ ] Closes =tasks/20261116-220152= (Move this to plugin/)
+- [X] Closes =tasks/20261116-220152= (Move this to plugin/)
+- [X] Calls =setup()= instead of the spec's =gen_default_config()= + extend: =setup()= already merges =vim.g.dired=
 ** TODO Startup performance
 - Measure before/after with =nvim --startuptime=
 - =plugin/dired.lua= must not load the action code; define highlights on first open (or =FileType dired=), not at startup
