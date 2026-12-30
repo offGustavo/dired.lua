@@ -335,6 +335,61 @@ action("prev_marked", "Previous marked file", function(buf)
 	marked_line(buf, -1)
 end)
 
+action("mark_containing", "Mark files containing regexp", function(buf)
+	input({ prompt = "Mark files containing (regexp): " }, function(re)
+		local ok, rx = pcall(vim.regex, re)
+		if not ok then
+			return notify("bad regexp: " .. re, L.ERROR)
+		end
+		local dir = states[buf].dir
+		mark_if(buf, "*", function(e)
+			local f = not e.is_dir and io.open(join(dir, e.name), "rb")
+			if not f then
+				return false
+			end
+			local data = f:read("*a") or ""
+			f:close()
+			for l in data:gmatch("[^\n]+") do
+				local hit_ok, hit = pcall(rx.match_str, rx, l)
+				if hit_ok and hit then
+					return true
+				end
+			end
+			return false
+		end)
+	end)
+end)
+action("flag_garbage", "Flag garbage files (garbage_files)", function(buf)
+	local rx = vim.regex(require("dired").config.garbage_files)
+	mark_if(buf, "D", function(e)
+		return rx:match_str(e.name) ~= nil
+	end)
+end)
+action("clean_directory", "Flag excess numbered backups (file.~N~)", function(buf)
+	local c = require("dired").config
+	local new, old = c.kept_versions, c.kept_old_versions
+	local groups = {}
+	for _, e in ipairs(states[buf].entries) do
+		local base, n = e.name:match("^(.*)%.~(%d+)~$")
+		if base then
+			groups[base] = groups[base] or {}
+			table.insert(groups[base], { n = tonumber(n), name = e.name })
+		end
+	end
+	local excess = {}
+	for _, list in pairs(groups) do
+		table.sort(list, function(a, b)
+			return a.n < b.n
+		end)
+		for i = old + 1, #list - new do
+			excess[list[i].name] = true
+		end
+	end
+	mark_if(buf, "D", function(e)
+		return excess[e.name] or false
+	end)
+end)
+
 -- operations ---------------------------------------------------------------
 
 local function delete_entries(buf, list)

@@ -103,9 +103,9 @@ Compared against Emacs dired keybinds. Status:
 | =%H=                    | =dired-do-hardlink-regexp=           | Keybind  | DONE    | =hardlink_regex= action                                                                      |
 | =%Y=                    | =dired-do-relsymlink-regexp=         | Keybind  | DONE    | =relsymlink_regex= action                                                                    |
 | =%l= / =%u=             | =dired-downcase= / =dired-upcase=    | Keybind  | DONE    | =downcase= / =upcase= actions                                                                |
-| =%g=                    | =dired-mark-files-containing-regexp= | Keybind  | MISSING | Mark files whose contents match                                                              |
-| =%&=                    | =dired-flag-garbage-files=           | Keybind  | MISSING | Flag =.o=, =.elc=, ... (configurable pattern)                                                |
-| =.=                     | =dired-clean-directory=              | Keybind  | MISSING | Flag numbered backups                                                                        |
+| =%g=                    | =dired-mark-files-containing-regexp= | Keybind  | DONE    | =mark_containing= (Vim regexp per line)                                                      |
+| =%&=                    | =dired-flag-garbage-files=           | Keybind  | DONE    | =flag_garbage=, pattern in =garbage_files=                                                   |
+| =.=                     | =dired-clean-directory=              | Keybind  | DONE    | =clean_directory=, keeps =kept_versions= newest and =kept_old_versions= oldest               |
 | =*c=                    | =dired-change-marks=                 | Keybind  | DONE    | =change_marks= action (prompts for the old and new mark)                                     |
 | =*.=                    | =dired-mark-extension=               | Keybind  | DONE    | =mark_extension= action (space separated list)                                               |
 | =*s=                    | =dired-mark-subdir-files=            | Keybind  | MISSING | Depends on =i=                                                                               |

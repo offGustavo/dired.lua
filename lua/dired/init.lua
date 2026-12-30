@@ -132,6 +132,11 @@ local defaults = {
 	sort = "name", -- "name" | "time"
 	details = true, -- show permissions/owner/group/size/date
 	hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
+	-- Vim regexp of the files flagged by `%&` (flag_garbage)
+	garbage_files = [[\v\.(aux|bak|dvi|log|orig|rej|toc)$]],
+	-- numbered backups (`file.~N~`) kept by `.` (clean_directory): newest, oldest
+	kept_versions = 2,
+	kept_old_versions = 2,
 	-- keymaps of |dired-keybinds|: the Emacs preset, or the Vim friendly one
 	-- with `use_evil_keymaps`. `default_keymaps = false` maps only `keys` and
 	-- `wdired_keys`.

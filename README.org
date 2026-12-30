@@ -103,6 +103,9 @@ Dired:
   *.            Mark files by extension                                          mark_extension
   *<C-n> <M-}>  Next marked file                                                 next_marked
   *<C-p> <M-{>  Previous marked file                                             prev_marked
+  %g            Mark files containing regexp                                     mark_containing
+  %&            Flag garbage files (garbage_files)                               flag_garbage
+  .             Flag excess numbered backups (file.~N~)                          clean_directory
   x             Delete flagged files                                             execute
   D             Delete                                                           delete
   R             Rename (to directory or new name)                                rename
@@ -186,6 +189,9 @@ Dired (use_evil_keymaps = true):
   *.            Mark files by extension                                          mark_extension
   *<C-n> <M-}>  Next marked file                                                 next_marked
   *<C-p> <M-{>  Previous marked file                                             prev_marked
+  %g            Mark files containing regexp                                     mark_containing
+  %&            Flag garbage files (garbage_files)                               flag_garbage
+  .             Flag excess numbered backups (file.~N~)                          clean_directory
   x             Delete flagged files                                             execute
   D             Delete                                                           delete
   R             Rename (to directory or new name)                                rename
