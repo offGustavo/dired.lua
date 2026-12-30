@@ -105,7 +105,7 @@ local M = {}
 ---@tag dired.config
 ---@toc_entry Options
 --minidoc_replace_start {
-M.config = {
+local defaults = {
 	--minidoc_replace_end
 	show_hidden = true, -- list dotfiles
 	group_dirs = true, -- directories first
@@ -171,18 +171,44 @@ M.config = {
 }
 --minidoc_afterlines_end
 
+---@signature dired.gen_default_config()
+---@text
+--- A fresh copy of the default |dired.config|, safe to modify.
+---
+---@return table
+---@tag dired.gen_default_config()
+function M.gen_default_config()
+	return vim.deepcopy(defaults)
+end
+
+-- The current config, see |dired.config|.
+---@private
+M.config = M.gen_default_config()
+
+-- The last {opts} given to setup(), kept when setup() is called again without
+-- them (plugin/dired.lua calls it after the user's init.lua).
+local user_opts
+
 -- TASK(20261116-220152): Move this to plugin/
 
 ---@signature dired.setup(opts)
 ---@text
---- Set up Dired: merge {opts} into |dired.config|, create |:Dired| and
---- |:DiredJump|, define |dired-highlights| and hijack directory buffers.
+--- Set up Dired: build |dired.config| from the defaults, `vim.g.dired` and
+--- {opts} (later ones win), create |:Dired| and |:DiredJump|, define
+--- |dired-highlights| and hijack directory buffers.
+---
+--- Safe to call again: {opts} replaces the previous ones, without {opts} the
+--- previous ones are kept, and open Dired buffers get the new keys.
 ---
 ---@param opts table|nil Options, see |dired.config|.
 ---@tag dired.setup()
 ---@toc_entry Lua API
 function M.setup(opts)
-	M.config = vim.tbl_deep_extend("force", M.config, opts or {})
+	user_opts = opts or user_opts
+	M.config = vim.tbl_deep_extend("force", M.gen_default_config(), vim.g.dired or {}, user_opts or {})
+	if package.loaded["dired.buffer"] then
+		require("dired.buffer").remap_all()
+	end
 	local g = api.nvim_create_augroup("dired", { clear = true })
 
 	local define_hl = require("dired.buffer").define_hl

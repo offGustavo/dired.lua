@@ -218,11 +218,24 @@ Default values:
 <
 
 ------------------------------------------------------------------------------
+                                                    *dired.gen_default_config()*
+                          `dired.gen_default_config`()
+
+A fresh copy of the default |dired.config|, safe to modify.
+
+Return ~
+`(table)`
+
+------------------------------------------------------------------------------
                                                                  *dired.setup()*
                              `dired.setup`({opts})
 
-Set up Dired: merge {opts} into |dired.config|, create |:Dired| and
-|:DiredJump|, define |dired-highlights| and hijack directory buffers.
+Set up Dired: build |dired.config| from the defaults, `vim.g.dired` and
+{opts} (later ones win), create |:Dired| and |:DiredJump|, define
+|dired-highlights| and hijack directory buffers.
+
+Safe to call again: {opts} replaces the previous ones, without {opts} the
+previous ones are kept, and open Dired buffers get the new keys.
 
 Parameters ~
 {opts} `(table|nil)` Options, see |dired.config|.
