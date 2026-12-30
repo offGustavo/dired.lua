@@ -33,7 +33,7 @@ local function visit(buf, other)
 	end
 	local path = join(states[buf].dir, e.name)
 	if other then
-		vim.cmd(#api.nvim_tabpage_list_wins(0) == 1 and "vsplit" or "wincmd w")
+		B.other_window()
 	end
 	if e.is_dir then
 		B.open(path)

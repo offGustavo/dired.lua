@@ -35,6 +35,9 @@
 --- *:Dired*  [dir]  Open Dired on [dir] (default: current directory).
 --- *:DiredJump*     Open the directory of the current file with the cursor
 ---                  on it (Emacs `dired-jump`).
+--- *:DiredOtherWindow*  [dir]  |:Dired| in the other window.
+--- *:DiredOtherTab*     [dir]  |:Dired| in a new tab.
+--- *:DiredJumpOtherWindow*     |:DiredJump| in the other window.
 ---
 --- # Contents ~
 ---
@@ -182,7 +185,18 @@ function M.setup(opts)
 	api.nvim_create_user_command("Dired", function(o)
 		M.open(o.args ~= "" and o.args or nil)
 	end, { nargs = "?", complete = "dir", desc = "Open Dired" })
-	api.nvim_create_user_command("DiredJump", M.jump, { desc = "Dired at current file" })
+	api.nvim_create_user_command("DiredJump", function()
+		M.jump()
+	end, { desc = "Dired at current file" })
+	api.nvim_create_user_command("DiredOtherWindow", function(o)
+		M.open_other_window(o.args ~= "" and o.args or nil)
+	end, { nargs = "?", complete = "dir", desc = "Open Dired in the other window" })
+	api.nvim_create_user_command("DiredOtherTab", function(o)
+		M.open_other_tab(o.args ~= "" and o.args or nil)
+	end, { nargs = "?", complete = "dir", desc = "Open Dired in a new tab" })
+	api.nvim_create_user_command("DiredJumpOtherWindow", function()
+		M.jump_other_window()
+	end, { desc = "Dired at current file, in the other window" })
 
 	if M.config.hijack_netrw then
 		-- stop netrw and the builtin nvim.dir (plugin/dir.lua) from loading, or
@@ -231,6 +245,41 @@ end
 ---@tag dired.jump()
 function M.jump()
 	require("dired.buffer").jump()
+end
+
+---@signature dired.open_other_window(dir)
+---@text
+--- Like |dired.open()|, in the other window (split if there is only one),
+--- like Emacs `dired-other-window`.
+---
+---@param dir string|nil Directory to list. Default: current directory.
+---@tag dired.open_other_window()
+function M.open_other_window(dir)
+	local b = require("dired.buffer")
+	b.other_window()
+	b.open(dir)
+end
+
+---@signature dired.open_other_tab(dir)
+---@text
+--- Like |dired.open()|, in a new tab, like Emacs `dired-other-tab`.
+---
+---@param dir string|nil Directory to list. Default: current directory.
+---@tag dired.open_other_tab()
+function M.open_other_tab(dir)
+	dir = fn.fnamemodify(fn.expand(dir or "."), ":p") -- against this window's cwd
+	vim.cmd("tab split")
+	require("dired.buffer").open(dir)
+end
+
+---@signature dired.jump_other_window()
+---@text
+--- Like |dired.jump()|, in the other window, like Emacs
+--- `dired-jump-other-window`.
+---
+---@tag dired.jump_other_window()
+function M.jump_other_window()
+	require("dired.buffer").jump(true)
 end
 
 ---@signature dired.keymap_doc()

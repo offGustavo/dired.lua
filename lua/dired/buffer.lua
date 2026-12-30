@@ -327,17 +327,27 @@ function M.open(dir, name)
 	end
 end
 
--- See |dired.jump()|.
-function M.jump()
+-- Go to the next window, splitting first if there is only one.
+function M.other_window()
+	vim.cmd(#api.nvim_tabpage_list_wins(0) == 1 and "vsplit" or "wincmd w")
+end
+
+-- See |dired.jump()|. `other`: open it in the other window.
+function M.jump(other)
 	local st = states[api.nvim_get_current_buf()]
-	if st then
-		return M.open(fs.dirname(st.dir), fs.basename(st.dir))
-	end
 	local file = api.nvim_buf_get_name(0)
-	if file == "" then
-		return M.open(fn.getcwd())
+	local dir, name
+	if st then
+		dir, name = fs.dirname(st.dir), fs.basename(st.dir)
+	elseif file == "" then
+		dir = fn.getcwd()
+	else
+		dir, name = fs.dirname(file), fs.basename(file)
 	end
-	M.open(fs.dirname(file), fs.basename(file))
+	if other then
+		M.other_window()
+	end
+	M.open(dir, name)
 end
 
 return M

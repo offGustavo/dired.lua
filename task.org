@@ -81,9 +81,9 @@ Compared against Emacs dired keybinds. Status:
 | Key                     | Emacs command                        | Type     | Status  | Desc / notes                                                                    |
 |-------------------------+--------------------------------------+----------+---------+---------------------------------------------------------------------------------|
 | =H=                     | =dired-do-hardlink=                  | Keybind  | DONE    | Hardlink (=hardlink= action)                                                    |
-| =C-x t d=               | =dired-other-tab=                    | Function | MISSING | Open Dired in a new tab                                                         |
-| =C-x 4 d=               | =dired-other-window=                 | Function | MISSING | Open Dired in another window                                                    |
-| =C-x 4 C-j=             | =dired-jump-other-window=            | Function | MISSING | =:DiredJump= in another window                                                  |
+| =C-x t d=               | =dired-other-tab=                    | Function | DONE    | =dired.open_other_tab()=, =:DiredOtherTab=                                      |
+| =C-x 4 d=               | =dired-other-window=                 | Function | DONE    | =dired.open_other_window()=, =:DiredOtherWindow=                                |
+| =C-x 4 C-j=             | =dired-jump-other-window=            | Function | DONE    | =dired.jump_other_window()=, =:DiredJumpOtherWindow=                            |
 | =g=                     | =revert-buffer=                      | Keybind  | DONE    | Emacs preset: =g=; evil preset: =gr=                                            |
 | =w=                     | =dired-copy-filename-as-kill=        | Keybind  | DONE    | Emacs preset: =w=; evil preset: =gw=                                            |
 | =G=                     | =dired-do-chgrp=                     | Keybind  | DONE    | Emacs preset: =G=; evil preset: =gG=                                            |
@@ -151,7 +151,7 @@ Compared against Emacs dired keybinds. Status:
 - [X] =keys= / =wdired_keys= default to ={}= and are merged over the preset (=lua/dired/keymaps.lua=)
 - [X] Document both presets in the =?= help, the vimdoc (=dired-keybinds=, =dired-keybinds-evil=) and the README
 ** TODO Implement missing commands (from the table), in this order
-1. =dired-other-tab=, =dired-other-window=, =dired-jump-other-window= (as Lua functions plus commands)
+1. [X] =dired-other-tab=, =dired-other-window=, =dired-jump-other-window= (as Lua functions plus commands)
 2. =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)
 3. =%l= / =%u=, =*c=, =*.=, =M-}= / =M-{=, =j=
 4. =v=, =C-o=, =a=, =y=, =F=, =M-==
