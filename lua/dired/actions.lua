@@ -583,6 +583,104 @@ action("touch", "Set modification time to now", function(buf)
 	report(errs)
 end, true)
 
+-- compression --------------------------------------------------------------
+
+-- Uncompress / extract commands by suffix, tried in order (like Emacs
+-- dired-compress-file-suffixes). `%s` is the file name.
+local UNCOMPRESS = {
+	{ "%.tar%.gz$", { "tar", "-xzf" } },
+	{ "%.tgz$", { "tar", "-xzf" } },
+	{ "%.tar%.xz$", { "tar", "-xJf" } },
+	{ "%.tar%.bz2$", { "tar", "-xjf" } },
+	{ "%.tar%.zst$", { "tar", "--zstd", "-xf" } },
+	{ "%.tar$", { "tar", "-xf" } },
+	{ "%.zip$", { "unzip", "-o" } },
+	{ "%.gz$", { "gunzip" } },
+	{ "%.xz$", { "unxz" } },
+	{ "%.bz2$", { "bunzip2" } },
+	{ "%.zst$", { "zstd", "-d", "--rm" } },
+}
+
+-- Archive commands by suffix of the archive name, for compress_to.
+local ARCHIVE = {
+	{ "%.tar%.gz$", { "tar", "-czf" } },
+	{ "%.tgz$", { "tar", "-czf" } },
+	{ "%.tar%.xz$", { "tar", "-cJf" } },
+	{ "%.tar%.bz2$", { "tar", "-cjf" } },
+	{ "%.tar%.zst$", { "tar", "--zstd", "-cf" } },
+	{ "%.tar$", { "tar", "-cf" } },
+	{ "%.zip$", { "zip", "-r" } },
+}
+
+local function by_suffix(tbl, name)
+	for _, r in ipairs(tbl) do
+		if name:lower():match(r[1]) then
+			return vim.deepcopy(r[2])
+		end
+	end
+end
+
+-- Run argv in `dir`; returns an error message or nil.
+local function run_in(dir, argv)
+	local ok, res = pcall(function()
+		return vim.system(argv, { cwd = dir, text = true }):wait()
+	end)
+	if not ok then
+		return tostring(res)
+	end
+	return res.code ~= 0 and vim.trim(res.stderr or "") or nil
+end
+
+action("compress", "Compress / uncompress (gzip, tar.gz for dirs, extract archives)", function(buf)
+	local st, list = states[buf], targets(buf)
+	if #list == 0 or fn.confirm(("Compress or uncompress %s?"):format(describe(list)), "&Yes\n&No", 2) ~= 1 then
+		return
+	end
+	local errs = {}
+	for _, e in ipairs(list) do
+		local argv = by_suffix(UNCOMPRESS, e.name)
+		if argv then
+			argv[#argv + 1] = e.name
+		elseif e.is_dir then
+			argv = { "tar", "-czf", e.name .. ".tar.gz", e.name }
+		else
+			argv = { "gzip", e.name }
+		end
+		local err = run_in(st.dir, argv)
+		if err then
+			errs[#errs + 1] = e.name .. ": " .. err
+		end
+		st.marks[e.name] = nil
+	end
+	refresh_all()
+	report(errs)
+end, true)
+
+action("compress_to", "Compress files into an archive (.tar.gz, .zip, ...)", function(buf)
+	local st, list = states[buf], targets(buf)
+	if #list == 0 then
+		return
+	end
+	input({ prompt = ("Compress %s to: "):format(describe(list)), completion = "file" }, function(dest)
+		local argv = by_suffix(ARCHIVE, dest)
+		if not argv then
+			return notify("unknown archive type: " .. dest, L.ERROR)
+		end
+		local archive = resolve(st.dir, dest)
+		if uv.fs_lstat(archive) then
+			return notify("target exists: " .. dest, L.ERROR)
+		end
+		argv[#argv + 1] = archive
+		for _, e in ipairs(list) do
+			argv[#argv + 1] = e.name
+			st.marks[e.name] = nil
+		end
+		local err = run_in(st.dir, argv)
+		refresh_all()
+		report(err and { err } or {})
+	end)
+end, true)
+
 -- Emacs dired-do-shell-command rules: a lone `*` gets all files (one run);
 -- else a lone `?` gets each file (one run per file); else each file is appended.
 local function shell_cmds(cmd, list)

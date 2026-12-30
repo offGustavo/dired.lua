@@ -66,138 +66,142 @@ on the Visual selection.
 
 Emacs preset:
 >text
-  <CR> e f      Visit file or directory                          find_file
-  o             Visit in other window                            find_file_other_window
-  a             Visit, replacing this Dired buffer               find_alternate_file
-  v             View file (read-only)                            view_file
-  <C-o>         Show in other window, stay here                  display_file
-  F             Visit marked files ([count]: in the background)  find_marked_files
-  ^             Parent directory                                 up_directory
-  g             Re-read directory                                revert
-  s             Toggle sort by name/date                         sort
-  (             Show/hide details                                toggle_details
-  (none)        Show/hide dotfiles                               toggle_hidden
-  j             Go to file                                       goto_file
-  <Space> n     Next line                                        next_line
-  p             Previous line                                    previous_line
-  <             Previous directory line                          prev_dirline
-  >             Next directory line                              next_dirline
-  m             Mark                                             mark
-  u             Unmark                                           unmark
-  <BS>          Move up and unmark                               unmark_backward
-  *! U          Unmark all                                       unmark_all
-  *t t          Toggle marks                                     toggle_marks
-  **            Mark executables                                 mark_executables
-  */            Mark directories                                 mark_directories
-  *@            Mark symlinks                                    mark_symlinks
-  %m *%         Mark files matching regexp                       mark_regex
-  d             Flag for deletion                                flag
-  %d            Flag files matching regexp                       flag_regex
-  ~             Flag backup files (~)                            flag_backups
-  #             Flag auto-save files (#...#)                     flag_autosaves
-  *c            Change mark character (*c)                       change_marks
-  *.            Mark files by extension                          mark_extension
-  *<C-n> <M-}>  Next marked file                                 next_marked
-  *<C-p> <M-{>  Previous marked file                             prev_marked
-  x             Delete flagged files                             execute
-  D             Delete                                           delete
-  R             Rename (to directory or new name)                rename
-  C             Copy (to directory or new name)                  copy
-  S             Symlink (to directory or new name)               symlink
-  H             Hardlink (to directory or new name)              hardlink
-  Y             Relative symlink (to directory or new name)      relsymlink
-  %R            Rename marked files by regexp                    rename_regex
-  %C            Copy marked files by regexp                      copy_regex
-  %S            Symlink marked files by regexp                   symlink_regex
-  %H            Hardlink marked files by regexp                  hardlink_regex
-  %Y            Relative symlink marked files by regexp          relsymlink_regex
-  %l            Rename to lower case                             downcase
-  %u            Rename to upper case                             upcase
-  +             Create directory                                 mkdir
-  (none)        Create empty file                                create_file
-  M             Change mode (755, u+x,go-w, ...)                 chmod
-  O             Change owner                                     chown
-  G             Change group                                     chgrp
-  T             Set modification time to now                     touch
-  ! X           Shell command on files                           shell
-  &             Async shell command on files                     async_shell
-  =             Diff file with another                           diff
-  <M-=>         Diff file with its backup (file~)                backup_diff
-  y             Show file type                                   show_file_type
-  W             Open with system app                             open_external
-  w             Copy file name ([count]: absolute path)          copy_filename
-  q             Quit                                             quit
-  ?             Show keybinds                                    help
-  <C-x><C-q>    Edit names/permissions as text (wdired)          wdired
+  <CR> e f      Visit file or directory                                          find_file
+  o             Visit in other window                                            find_file_other_window
+  a             Visit, replacing this Dired buffer                               find_alternate_file
+  v             View file (read-only)                                            view_file
+  <C-o>         Show in other window, stay here                                  display_file
+  F             Visit marked files ([count]: in the background)                  find_marked_files
+  ^             Parent directory                                                 up_directory
+  g             Re-read directory                                                revert
+  s             Toggle sort by name/date                                         sort
+  (             Show/hide details                                                toggle_details
+  (none)        Show/hide dotfiles                                               toggle_hidden
+  j             Go to file                                                       goto_file
+  <Space> n     Next line                                                        next_line
+  p             Previous line                                                    previous_line
+  <             Previous directory line                                          prev_dirline
+  >             Next directory line                                              next_dirline
+  m             Mark                                                             mark
+  u             Unmark                                                           unmark
+  <BS>          Move up and unmark                                               unmark_backward
+  *! U          Unmark all                                                       unmark_all
+  *t t          Toggle marks                                                     toggle_marks
+  **            Mark executables                                                 mark_executables
+  */            Mark directories                                                 mark_directories
+  *@            Mark symlinks                                                    mark_symlinks
+  %m *%         Mark files matching regexp                                       mark_regex
+  d             Flag for deletion                                                flag
+  %d            Flag files matching regexp                                       flag_regex
+  ~             Flag backup files (~)                                            flag_backups
+  #             Flag auto-save files (#...#)                                     flag_autosaves
+  *c            Change mark character (*c)                                       change_marks
+  *.            Mark files by extension                                          mark_extension
+  *<C-n> <M-}>  Next marked file                                                 next_marked
+  *<C-p> <M-{>  Previous marked file                                             prev_marked
+  x             Delete flagged files                                             execute
+  D             Delete                                                           delete
+  R             Rename (to directory or new name)                                rename
+  C             Copy (to directory or new name)                                  copy
+  S             Symlink (to directory or new name)                               symlink
+  H             Hardlink (to directory or new name)                              hardlink
+  Y             Relative symlink (to directory or new name)                      relsymlink
+  %R            Rename marked files by regexp                                    rename_regex
+  %C            Copy marked files by regexp                                      copy_regex
+  %S            Symlink marked files by regexp                                   symlink_regex
+  %H            Hardlink marked files by regexp                                  hardlink_regex
+  %Y            Relative symlink marked files by regexp                          relsymlink_regex
+  %l            Rename to lower case                                             downcase
+  %u            Rename to upper case                                             upcase
+  +             Create directory                                                 mkdir
+  (none)        Create empty file                                                create_file
+  M             Change mode (755, u+x,go-w, ...)                                 chmod
+  O             Change owner                                                     chown
+  G             Change group                                                     chgrp
+  T             Set modification time to now                                     touch
+  Z             Compress / uncompress (gzip, tar.gz for dirs, extract archives)  compress
+  c             Compress files into an archive (.tar.gz, .zip, ...)              compress_to
+  ! X           Shell command on files                                           shell
+  &             Async shell command on files                                     async_shell
+  =             Diff file with another                                           diff
+  <M-=>         Diff file with its backup (file~)                                backup_diff
+  y             Show file type                                                   show_file_type
+  W             Open with system app                                             open_external
+  w             Copy file name ([count]: absolute path)                          copy_filename
+  q             Quit                                                             quit
+  ?             Show keybinds                                                    help
+  <C-x><C-q>    Edit names/permissions as text (wdired)                          wdired
 <
 
 ------------------------------------------------------------------------------
                                                            *dired-keybinds-evil*
 Evil preset (`use_evil_keymaps = true`):
 >text
-  <CR> e f      Visit file or directory                          find_file
-  o             Visit in other window                            find_file_other_window
-  a             Visit, replacing this Dired buffer               find_alternate_file
-  go            View file (read-only)                            view_file
-  gO            Show in other window, stay here                  display_file
-  F             Visit marked files ([count]: in the background)  find_marked_files
-  - ^           Parent directory                                 up_directory
-  gr            Re-read directory                                revert
-  s             Toggle sort by name/date                         sort
-  (             Show/hide details                                toggle_details
-  (none)        Show/hide dotfiles                               toggle_hidden
-  J             Go to file                                       goto_file
-  (none)        Next line                                        next_line
-  (none)        Previous line                                    previous_line
-  <             Previous directory line                          prev_dirline
-  >             Next directory line                              next_dirline
-  m             Mark                                             mark
-  u             Unmark                                           unmark
-  <BS>          Move up and unmark                               unmark_backward
-  *! U          Unmark all                                       unmark_all
-  *t t          Toggle marks                                     toggle_marks
-  **            Mark executables                                 mark_executables
-  */            Mark directories                                 mark_directories
-  *@            Mark symlinks                                    mark_symlinks
-  %m *%         Mark files matching regexp                       mark_regex
-  d             Flag for deletion                                flag
-  %d            Flag files matching regexp                       flag_regex
-  ~             Flag backup files (~)                            flag_backups
-  #             Flag auto-save files (#...#)                     flag_autosaves
-  *c            Change mark character (*c)                       change_marks
-  *.            Mark files by extension                          mark_extension
-  *<C-n> <M-}>  Next marked file                                 next_marked
-  *<C-p> <M-{>  Previous marked file                             prev_marked
-  x             Delete flagged files                             execute
-  D             Delete                                           delete
-  R             Rename (to directory or new name)                rename
-  C             Copy (to directory or new name)                  copy
-  S             Symlink (to directory or new name)               symlink
-  H             Hardlink (to directory or new name)              hardlink
-  Y             Relative symlink (to directory or new name)      relsymlink
-  %R            Rename marked files by regexp                    rename_regex
-  %C            Copy marked files by regexp                      copy_regex
-  %S            Symlink marked files by regexp                   symlink_regex
-  %H            Hardlink marked files by regexp                  hardlink_regex
-  %Y            Relative symlink marked files by regexp          relsymlink_regex
-  %l            Rename to lower case                             downcase
-  %u            Rename to upper case                             upcase
-  +             Create directory                                 mkdir
-  (none)        Create empty file                                create_file
-  M             Change mode (755, u+x,go-w, ...)                 chmod
-  O             Change owner                                     chown
-  gG            Change group                                     chgrp
-  T             Set modification time to now                     touch
-  ! X           Shell command on files                           shell
-  &             Async shell command on files                     async_shell
-  =             Diff file with another                           diff
-  <M-=>         Diff file with its backup (file~)                backup_diff
-  gy            Show file type                                   show_file_type
-  W             Open with system app                             open_external
-  gw            Copy file name ([count]: absolute path)          copy_filename
-  q             Quit                                             quit
-  ?             Show keybinds                                    help
-  <C-x><C-q>    Edit names/permissions as text (wdired)          wdired
+  <CR> e f      Visit file or directory                                          find_file
+  o             Visit in other window                                            find_file_other_window
+  a             Visit, replacing this Dired buffer                               find_alternate_file
+  go            View file (read-only)                                            view_file
+  gO            Show in other window, stay here                                  display_file
+  F             Visit marked files ([count]: in the background)                  find_marked_files
+  - ^           Parent directory                                                 up_directory
+  gr            Re-read directory                                                revert
+  s             Toggle sort by name/date                                         sort
+  (             Show/hide details                                                toggle_details
+  (none)        Show/hide dotfiles                                               toggle_hidden
+  J             Go to file                                                       goto_file
+  (none)        Next line                                                        next_line
+  (none)        Previous line                                                    previous_line
+  <             Previous directory line                                          prev_dirline
+  >             Next directory line                                              next_dirline
+  m             Mark                                                             mark
+  u             Unmark                                                           unmark
+  <BS>          Move up and unmark                                               unmark_backward
+  *! U          Unmark all                                                       unmark_all
+  *t t          Toggle marks                                                     toggle_marks
+  **            Mark executables                                                 mark_executables
+  */            Mark directories                                                 mark_directories
+  *@            Mark symlinks                                                    mark_symlinks
+  %m *%         Mark files matching regexp                                       mark_regex
+  d             Flag for deletion                                                flag
+  %d            Flag files matching regexp                                       flag_regex
+  ~             Flag backup files (~)                                            flag_backups
+  #             Flag auto-save files (#...#)                                     flag_autosaves
+  *c            Change mark character (*c)                                       change_marks
+  *.            Mark files by extension                                          mark_extension
+  *<C-n> <M-}>  Next marked file                                                 next_marked
+  *<C-p> <M-{>  Previous marked file                                             prev_marked
+  x             Delete flagged files                                             execute
+  D             Delete                                                           delete
+  R             Rename (to directory or new name)                                rename
+  C             Copy (to directory or new name)                                  copy
+  S             Symlink (to directory or new name)                               symlink
+  H             Hardlink (to directory or new name)                              hardlink
+  Y             Relative symlink (to directory or new name)                      relsymlink
+  %R            Rename marked files by regexp                                    rename_regex
+  %C            Copy marked files by regexp                                      copy_regex
+  %S            Symlink marked files by regexp                                   symlink_regex
+  %H            Hardlink marked files by regexp                                  hardlink_regex
+  %Y            Relative symlink marked files by regexp                          relsymlink_regex
+  %l            Rename to lower case                                             downcase
+  %u            Rename to upper case                                             upcase
+  +             Create directory                                                 mkdir
+  (none)        Create empty file                                                create_file
+  M             Change mode (755, u+x,go-w, ...)                                 chmod
+  O             Change owner                                                     chown
+  gG            Change group                                                     chgrp
+  T             Set modification time to now                                     touch
+  Z             Compress / uncompress (gzip, tar.gz for dirs, extract archives)  compress
+  c             Compress files into an archive (.tar.gz, .zip, ...)              compress_to
+  ! X           Shell command on files                                           shell
+  &             Async shell command on files                                     async_shell
+  =             Diff file with another                                           diff
+  <M-=>         Diff file with its backup (file~)                                backup_diff
+  gy            Show file type                                                   show_file_type
+  W             Open with system app                                             open_external
+  gw            Copy file name ([count]: absolute path)                          copy_filename
+  q             Quit                                                             quit
+  ?             Show keybinds                                                    help
+  <C-x><C-q>    Edit names/permissions as text (wdired)                          wdired
 <
 ------------------------------------------------------------------------------
                                                                   *dired-wdired*
