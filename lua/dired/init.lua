@@ -129,7 +129,7 @@ local defaults = {
 	--minidoc_replace_end
 	show_hidden = true, -- list dotfiles
 	group_dirs = true, -- directories first
-	sort = "name", -- "name" | "time"
+	sort = "name", -- "name" | "time" | "size" | "extension"
 	details = true, -- show permissions/owner/group/size/date
 	hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
 	-- Vim regexp of the files flagged by `%&` (flag_garbage)

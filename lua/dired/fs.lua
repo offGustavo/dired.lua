@@ -7,7 +7,7 @@ local join = require("dired.util").join
 
 local M = {}
 
--- Entries of `st.dir`, sorted. `st`: { dir, hidden, sort, group_dirs }.
+-- Entries of `st.dir`, sorted. `st`: { dir, hidden, sort, reverse, group_dirs }.
 function M.read_dir(st)
 	local h, err = uv.fs_scandir(st.dir)
 	if not h then
@@ -37,18 +37,38 @@ function M.read_dir(st)
 			}
 		end
 	end
-	table.sort(out, function(a, b)
-		if st.group_dirs and a.is_dir ~= b.is_dir then
-			return a.is_dir
-		end
+	local function ext(e)
+		return e.is_dir and "" or (e.name:match("^.+%.([^.]+)$") or ""):lower()
+	end
+	-- true if a goes before b by the sort key (nil: tie)
+	local function by_key(a, b)
 		if st.sort == "time" and a.mtime ~= b.mtime then
 			return a.mtime > b.mtime
+		elseif st.sort == "size" and a.size ~= b.size then
+			return a.size > b.size
+		elseif st.sort == "extension" and ext(a) ~= ext(b) then
+			return ext(a) < ext(b)
 		end
 		local an, bn = a.name:lower(), b.name:lower()
 		if an ~= bn then
 			return an < bn
 		end
-		return a.name < b.name
+		if a.name ~= b.name then
+			return a.name < b.name
+		end
+	end
+	table.sort(out, function(a, b)
+		if st.group_dirs and a.is_dir ~= b.is_dir then
+			return a.is_dir
+		end
+		local r = by_key(a, b)
+		if r == nil then
+			return false
+		end
+		if st.reverse then
+			return not r
+		end
+		return r
 	end)
 	return out
 end

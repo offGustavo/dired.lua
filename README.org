@@ -78,7 +78,7 @@ Dired:
   g                   Re-read directory (shows killed lines)                           revert
   l                   Re-read files, keep killed lines                                 redisplay
   k                   Hide lines until revert                                          kill_lines
-  s                   Toggle sort by name/date                                         sort
+  s                   Toggle sort by name/date ([count]: choose)                       sort
   (                   Show/hide details                                                toggle_details
   (none)              Show/hide dotfiles                                               toggle_hidden
   j                   Go to file                                                       goto_file
@@ -165,7 +165,7 @@ Dired (use_evil_keymaps = true):
   gr                  Re-read directory (shows killed lines)                           revert
   gl                  Re-read files, keep killed lines                                 redisplay
   K                   Hide lines until revert                                          kill_lines
-  s                   Toggle sort by name/date                                         sort
+  s                   Toggle sort by name/date ([count]: choose)                       sort
   (                   Show/hide details                                                toggle_details
   (none)              Show/hide dotfiles                                               toggle_hidden
   J                   Go to file                                                       goto_file

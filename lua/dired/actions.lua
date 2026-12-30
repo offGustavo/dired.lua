@@ -109,11 +109,27 @@ action("kill_lines", "Hide lines until revert", function(buf)
 	end
 	render(buf)
 end, true)
-action("sort", "Toggle sort by name/date", function(buf)
+local SORTS = { "name", "time", "size", "extension", "reverse" }
+action("sort", "Toggle sort by name/date ([count]: choose)", function(buf)
 	local st = states[buf]
-	st.sort = st.sort == "name" and "time" or "name"
-	notify("sorted by " .. st.sort)
-	render(buf)
+	local function done()
+		notify("sorted by " .. st.sort .. (st.reverse and " (reversed)" or ""))
+		render(buf)
+	end
+	if vim.v.count == 0 then
+		st.sort = st.sort == "name" and "time" or "name"
+		return done()
+	end
+	vim.ui.select(SORTS, { prompt = "Sort by:" }, function(choice)
+		if choice == "reverse" then
+			st.reverse = not st.reverse
+		elseif choice then
+			st.sort = choice
+		else
+			return
+		end
+		done()
+	end)
 end)
 action("toggle_details", "Show/hide details", function(buf)
 	local st = states[buf]
