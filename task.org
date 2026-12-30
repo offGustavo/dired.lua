@@ -97,7 +97,7 @@ Compared against Emacs dired keybinds. Status:
 | =i=                     | =dired-maybe-insert-subdir=          | Keybind  | MISSING | Insert subdirectory listing in the same buffer                                  |
 | =$= / =M-$=             | =dired-hide-subdir= / =-all=         | Keybind  | MISSING | Depends on =i=                                                                  |
 | =C-M-n= =C-M-p= =C-M-u= | =dired-next/prev/tree-up-subdir=     | Keybind  | MISSING | Depends on =i=                                                                  |
-| =y=                     | =dired-show-file-type=               | Keybind  | MISSING | Run =file= on the entry                                                         |
+| =y=                     | =dired-show-file-type=               | Keybind  | DONE    | =show_file_type= (=file -b=, falls back to the stat); evil preset: =gy=         |
 | =Y=                     | =dired-do-relsymlink=                | Keybind  | DONE    | =relsymlink= action                                                             |
 | =%S=                    | =dired-do-symlink-regexp=            | Keybind  | DONE    | =symlink_regex= action                                                          |
 | =%H=                    | =dired-do-hardlink-regexp=           | Keybind  | DONE    | =hardlink_regex= action                                                         |
@@ -115,7 +115,7 @@ Compared against Emacs dired keybinds. Status:
 | =A=                     | =dired-do-find-regexp=               | Keybind  | MISSING | Search marked files, results in quickfix                                        |
 | =Q=                     | =dired-do-find-regexp-and-replace=   | Keybind  | MISSING | Replace in marked files (quickfix + =:cdo s///=)                                |
 | =F=                     | =dired-do-find-marked-files=         | Keybind  | DONE    | =find_marked_files=: splits, [count] only adds them to the buffer list          |
-| =M-==                   | =dired-backup-diff=                  | Keybind  | MISSING | Diff file with its backup (=file~=)                                             |
+| =M-==                   | =dired-backup-diff=                  | Keybind  | DONE    | =backup_diff=: diff with =file~=                                                |
 | =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | MISSING | Undo mark changes                                                               |
 | =C-u s=                 | =dired-sort-toggle-or-edit=          | Keybind  | PARTIAL | =s= toggles name/time; no way to edit sort switches                             |
 | =C-x M-o=               | =dired-omit-mode=                    | Keybind  | PARTIAL | =toggle_hidden= only hides dotfiles, no default key, no patterns                |
@@ -154,7 +154,7 @@ Compared against Emacs dired keybinds. Status:
 1. [X] =dired-other-tab=, =dired-other-window=, =dired-jump-other-window= (as Lua functions plus commands)
 2. [X] =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)
 3. [X] =%l= / =%u=, =*c=, =*.=, =M-}= / =M-{=, =j=
-4. =v=, =C-o=, =a=, =y=, =F=, =M-==
+4. [X] =v=, =C-o=, =a=, =y=, =F=, =M-==
 5. =Z= / =c=, =A= / =Q=, =k= / =l=, =%g=, =%&=, =.=, undo marks
 6. =i= (insert subdir) and everything that depends on it
 ** TODO Update docs

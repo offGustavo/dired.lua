@@ -639,15 +639,49 @@ action("async_shell", "Async shell command on files", function(buf)
 	shell(buf, true)
 end, true)
 
+local function diff_files(a, b)
+	vim.cmd("tabedit " .. fn.fnameescape(a))
+	vim.cmd("vert diffsplit " .. fn.fnameescape(b))
+end
+
 action("diff", "Diff file with another", function(buf)
 	local st, e = states[buf], cur_entry(buf)
 	if not e then
 		return
 	end
 	input({ prompt = "Diff " .. e.name .. " with: ", default = default_dest(buf), completion = "file" }, function(o)
-		vim.cmd("tabedit " .. fn.fnameescape(join(st.dir, e.name)))
-		vim.cmd("vert diffsplit " .. fn.fnameescape(resolve(st.dir, o)))
+		diff_files(join(st.dir, e.name), resolve(st.dir, o))
 	end)
+end)
+action("backup_diff", "Diff file with its backup (file~)", function(buf)
+	local e = cur_entry(buf)
+	if not e then
+		return
+	end
+	local path = join(states[buf].dir, e.name)
+	local backup = vim.endswith(path, "~") and path:sub(1, -2) or path .. "~"
+	if not uv.fs_stat(backup) then
+		return notify("no backup: " .. fs.basename(backup), L.WARN)
+	end
+	diff_files(path, backup)
+end)
+action("show_file_type", "Show file type", function(buf)
+	local e = cur_entry(buf)
+	if not e then
+		return
+	end
+	local path = join(states[buf].dir, e.name)
+	local ok, res = pcall(function()
+		return vim.system({ "file", "-b", path }, { text = true }):wait()
+	end)
+	if ok and res.code == 0 then
+		notify(e.name .. ": " .. vim.trim(res.stdout))
+	else -- no `file` command: describe it from the stat
+		local kind = e.type == "link" and ("symbolic link to " .. e.target)
+			or e.type == "file" and (e.exec and "executable" or "regular file")
+			or e.type
+		notify(e.name .. ": " .. kind)
+	end
 end)
 
 action("open_external", "Open with system app", function(buf)

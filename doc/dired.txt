@@ -122,6 +122,8 @@ Emacs preset:
   ! X           Shell command on files                           shell
   &             Async shell command on files                     async_shell
   =             Diff file with another                           diff
+  <M-=>         Diff file with its backup (file~)                backup_diff
+  y             Show file type                                   show_file_type
   W             Open with system app                             open_external
   w             Copy file name ([count]: absolute path)          copy_filename
   q             Quit                                             quit
@@ -189,6 +191,8 @@ Evil preset (`use_evil_keymaps = true`):
   ! X           Shell command on files                           shell
   &             Async shell command on files                     async_shell
   =             Diff file with another                           diff
+  <M-=>         Diff file with its backup (file~)                backup_diff
+  gy            Show file type                                   show_file_type
   W             Open with system app                             open_external
   gw            Copy file name ([count]: absolute path)          copy_filename
   q             Quit                                             quit

@@ -61,6 +61,7 @@ local common = {
 	X = "shell",
 	["&"] = "async_shell",
 	["="] = "diff",
+	["<M-=>"] = "backup_diff",
 	W = "open_external",
 	q = "quit",
 	["?"] = "help",
@@ -79,6 +80,7 @@ M.presets = {
 		j = "goto_file",
 		v = "view_file",
 		["<C-o>"] = "display_file",
+		y = "show_file_type",
 	}),
 	-- Keeps Vim motions; the clashing Emacs keys move under `g`.
 	evil = vim.tbl_extend("error", common, {
@@ -89,6 +91,7 @@ M.presets = {
 		J = "goto_file",
 		go = "view_file",
 		gO = "display_file",
+		gy = "show_file_type",
 	}),
 }
 
