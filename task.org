@@ -91,9 +91,9 @@ Compared against Emacs dired keybinds. Status:
 | =j=                     | =dired-goto-file=                    | Keybind  | DONE    | =goto_file=; evil preset: =J=                                                   |
 | =k=                     | =dired-do-kill-lines=                | Keybind  | MISSING | Hide marked lines from the listing (until revert)                               |
 | =l=                     | =dired-do-redisplay=                 | Keybind  | MISSING | Re-read only the marked files                                                   |
-| =v=                     | =dired-view-file=                    | Keybind  | MISSING | Open file read-only                                                             |
-| =C-o=                   | =dired-display-file=                 | Keybind  | MISSING | Show file in other window, keep focus in Dired                                  |
-| =a=                     | =dired-find-alternate-file=          | Keybind  | MISSING | Visit and kill the Dired buffer                                                 |
+| =v=                     | =dired-view-file=                    | Keybind  | DONE    | =view_file= (=:view=); evil preset: =go=                                        |
+| =C-o=                   | =dired-display-file=                 | Keybind  | DONE    | =display_file=; evil preset: =gO=                                               |
+| =a=                     | =dired-find-alternate-file=          | Keybind  | DONE    | =find_alternate_file=                                                           |
 | =i=                     | =dired-maybe-insert-subdir=          | Keybind  | MISSING | Insert subdirectory listing in the same buffer                                  |
 | =$= / =M-$=             | =dired-hide-subdir= / =-all=         | Keybind  | MISSING | Depends on =i=                                                                  |
 | =C-M-n= =C-M-p= =C-M-u= | =dired-next/prev/tree-up-subdir=     | Keybind  | MISSING | Depends on =i=                                                                  |
@@ -114,7 +114,7 @@ Compared against Emacs dired keybinds. Status:
 | =c=                     | =dired-do-compress-to=               | Keybind  | MISSING | Archive marked files into one file                                              |
 | =A=                     | =dired-do-find-regexp=               | Keybind  | MISSING | Search marked files, results in quickfix                                        |
 | =Q=                     | =dired-do-find-regexp-and-replace=   | Keybind  | MISSING | Replace in marked files (quickfix + =:cdo s///=)                                |
-| =F=                     | =dired-do-find-marked-files=         | Keybind  | MISSING | Open all marked files                                                           |
+| =F=                     | =dired-do-find-marked-files=         | Keybind  | DONE    | =find_marked_files=: splits, [count] only adds them to the buffer list          |
 | =M-==                   | =dired-backup-diff=                  | Keybind  | MISSING | Diff file with its backup (=file~=)                                             |
 | =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | MISSING | Undo mark changes                                                               |
 | =C-u s=                 | =dired-sort-toggle-or-edit=          | Keybind  | PARTIAL | =s= toggles name/time; no way to edit sort switches                             |

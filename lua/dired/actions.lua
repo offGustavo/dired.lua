@@ -26,6 +26,15 @@ local function action(name, desc, run, visual)
 	ORDER[#ORDER + 1] = name
 end
 
+-- Open a file (with `cmd`, default "edit") or a directory (in Dired).
+local function open_path(path, is_dir, cmd)
+	if is_dir then
+		B.open(path)
+	else
+		vim.cmd((cmd or "edit") .. " " .. fn.fnameescape(path))
+	end
+end
+
 local function visit(buf, other)
 	local e = cur_entry(buf)
 	if not e then
@@ -35,11 +44,7 @@ local function visit(buf, other)
 	if other then
 		B.other_window()
 	end
-	if e.is_dir then
-		B.open(path)
-	else
-		vim.cmd("edit " .. fn.fnameescape(path))
-	end
+	open_path(path, e.is_dir)
 end
 
 action("find_file", "Visit file or directory", function(buf)
@@ -48,6 +53,46 @@ end)
 action("find_file_other_window", "Visit in other window", function(buf)
 	visit(buf, true)
 end)
+action("find_alternate_file", "Visit, replacing this Dired buffer", function(buf)
+	local e = cur_entry(buf)
+	if e then
+		open_path(join(states[buf].dir, e.name), e.is_dir)
+		if api.nvim_get_current_buf() ~= buf then
+			pcall(api.nvim_buf_delete, buf, { force = true })
+		end
+	end
+end)
+action("view_file", "View file (read-only)", function(buf)
+	local e = cur_entry(buf)
+	if e then
+		open_path(join(states[buf].dir, e.name), e.is_dir, "view")
+	end
+end)
+action("display_file", "Show in other window, stay here", function(buf)
+	local e = cur_entry(buf)
+	if e then
+		local win = api.nvim_get_current_win()
+		visit(buf, true)
+		api.nvim_set_current_win(win)
+	end
+end)
+action("find_marked_files", "Visit marked files ([count]: in the background)", function(buf)
+	local st, files = states[buf], {}
+	for _, e in ipairs(targets(buf)) do
+		if not e.is_dir then
+			files[#files + 1] = join(st.dir, e.name)
+		end
+	end
+	for i, path in ipairs(files) do
+		if vim.v.count > 0 then
+			fn.bufadd(path)
+			vim.bo[fn.bufnr(path)].buflisted = true
+		else
+			open_path(path, false, i == 1 and "edit" or "split")
+		end
+	end
+	notify(("%d file(s) visited"):format(#files))
+end, true)
 action("up_directory", "Parent directory", function(buf)
 	local dir = states[buf].dir
 	B.open(fs.dirname(dir), fs.basename(dir))

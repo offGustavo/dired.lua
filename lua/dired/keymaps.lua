@@ -10,6 +10,8 @@ local common = {
 	e = "find_file",
 	f = "find_file",
 	o = "find_file_other_window",
+	a = "find_alternate_file",
+	F = "find_marked_files",
 	["^"] = "up_directory",
 	s = "sort",
 	["("] = "toggle_details",
@@ -75,6 +77,8 @@ M.presets = {
 		["<Space>"] = "next_line",
 		p = "previous_line",
 		j = "goto_file",
+		v = "view_file",
+		["<C-o>"] = "display_file",
 	}),
 	-- Keeps Vim motions; the clashing Emacs keys move under `g`.
 	evil = vim.tbl_extend("error", common, {
@@ -83,6 +87,8 @@ M.presets = {
 		gG = "chgrp",
 		["-"] = "up_directory",
 		J = "goto_file",
+		go = "view_file",
+		gO = "display_file",
 	}),
 }
 
