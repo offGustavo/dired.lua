@@ -1,0 +1,152 @@
+* Refator
+** Structure
+Refator this plugins, this should have a more perfomatic startup and customizable keybinds
+
+Plugin Structure
+
+*** plugin/dired.lua
+
+This should have a minimal setup config, calling =require('dired').setup()=, this should 
+
+#+begin_src lua
+  -- To disable it set `vim.g.loaded_dired_plugin = true`
+  if vim.g.loaded_dired_plugin then
+      return 
+  end
+  vim.g.loaded_dired_plugin = true
+  local dired = require('dired')
+
+  -- Extend
+  local config = dired.gen_default_config()
+
+  table.extend(config, vim.g.dired)
+
+  dired.setup()
+#+end_src
+
+*** lua/init.lua
+
+this should have a minimal possible setup
+
+#+begin_src lua
+  local M = {}
+
+  function M.gen_default_config() end
+
+  function M.setup(opts) end
+
+  return M 
+#+end_src
+
+*** lua/actions.lua
+
+** Setup
+
+By default, they keybinds should copy exatly the native dired keybinds, but he users should be ab able to a evil/vim version of keybinds
+
+#+begin_src lua
+    vim.g.dired = {
+      use_evil_keymaps = true
+    }
+    -- Or
+  require("dired").setup({
+      use_evil_keymaps = true
+    })
+
+#+end_src
+
+To disable default keymaps
+#+begin_src lua
+  vim.g.dired = {
+    default_keymaps = true
+    keys = {
+		d = "flag", ["%d"] = "flag_regex",
+		x = "execute",
+		D = "delete",
+    [...]
+    }
+  }
+#+end_src
+
+*** Missing Parts
+Add here missing commands
+
+Compared against Emacs dired keybinds. Status:
+- =DONE=: implemented with the Emacs key
+- =PARTIAL=: the action exists, but it has no default key or does less than Emacs
+- =SHADOWED=: the Emacs key is a Vim motion, so it is left to Vim today (decide per preset)
+- =MISSING=: not implemented
+
+| Key                   | Emacs command                      | Type     | Status   | Desc / notes                                                      |
+|-----------------------+------------------------------------+----------+----------+-------------------------------------------------------------------|
+| =H=                   | =dired-do-hardlink=                | Keybind  | DONE     | Hardlink (=hardlink= action)                                      |
+| =C-x t d=             | =dired-other-tab=                  | Function | MISSING  | Open Dired in a new tab                                           |
+| =C-x 4 d=             | =dired-other-window=               | Function | MISSING  | Open Dired in another window                                      |
+| =C-x 4 C-j=           | =dired-jump-other-window=          | Function | MISSING  | =:DiredJump= in another window                                    |
+| =g=                   | =revert-buffer=                    | Keybind  | SHADOWED | Bound to =gr= today                                               |
+| =w=                   | =dired-copy-filename-as-kill=      | Keybind  | SHADOWED | Bound to =gw= today                                               |
+| =G=                   | =dired-do-chgrp=                   | Keybind  | PARTIAL  | =chgrp= action exists, no default key                             |
+| =n= =p= =SPC=         | =dired-next-line= / =previous-line= | Keybind | SHADOWED | Left to Vim =j= / =k=                                             |
+| =j=                   | =dired-goto-file=                  | Keybind  | MISSING  | Prompt for a file name and move the cursor to it                  |
+| =k=                   | =dired-do-kill-lines=              | Keybind  | MISSING  | Hide marked lines from the listing (until revert)                 |
+| =l=                   | =dired-do-redisplay=               | Keybind  | MISSING  | Re-read only the marked files                                     |
+| =v=                   | =dired-view-file=                  | Keybind  | MISSING  | Open file read-only                                               |
+| =C-o=                 | =dired-display-file=               | Keybind  | MISSING  | Show file in other window, keep focus in Dired                    |
+| =a=                   | =dired-find-alternate-file=        | Keybind  | MISSING  | Visit and kill the Dired buffer                                   |
+| =i=                   | =dired-maybe-insert-subdir=        | Keybind  | MISSING  | Insert subdirectory listing in the same buffer                    |
+| =$= / =M-$=           | =dired-hide-subdir= / =-all=       | Keybind  | MISSING  | Depends on =i=                                                    |
+| =C-M-n= =C-M-p= =C-M-u= | =dired-next/prev/tree-up-subdir= | Keybind  | MISSING  | Depends on =i=                                                    |
+| =y=                   | =dired-show-file-type=             | Keybind  | MISSING  | Run =file= on the entry                                           |
+| =Y=                   | =dired-do-relsymlink=              | Keybind  | MISSING  | Relative symlink                                                  |
+| =%S=                  | =dired-do-symlink-regexp=          | Keybind  | MISSING  | Like =%R= but symlink                                             |
+| =%H=                  | =dired-do-hardlink-regexp=         | Keybind  | MISSING  | Like =%R= but hardlink                                            |
+| =%Y=                  | =dired-do-relsymlink-regexp=       | Keybind  | MISSING  | Like =%R= but relative symlink                                    |
+| =%l= / =%u=           | =dired-downcase= / =dired-upcase=  | Keybind  | MISSING  | Rename marked files to lower/upper case                           |
+| =%g=                  | =dired-mark-files-containing-regexp= | Keybind | MISSING | Mark files whose contents match                                   |
+| =%&=                  | =dired-flag-garbage-files=         | Keybind  | MISSING  | Flag =.o=, =.elc=, ... (configurable pattern)                     |
+| =.=                   | =dired-clean-directory=            | Keybind  | MISSING  | Flag numbered backups                                             |
+| =*c=                  | =dired-change-marks=               | Keybind  | MISSING  | Change mark char (e.g. =*= -> =D=)                                |
+| =*.=                  | =dired-mark-extension=             | Keybind  | MISSING  | Mark files by extension                                           |
+| =*s=                  | =dired-mark-subdir-files=          | Keybind  | MISSING  | Depends on =i=                                                    |
+| =M-}= / =M-{=         | =dired-next/prev-marked-file=      | Keybind  | MISSING  | Also =* C-n= / =* C-p=                                            |
+| =Z=                   | =dired-do-compress=                | Keybind  | MISSING  | Compress/uncompress (gzip, or unpack archives)                    |
+| =c=                   | =dired-do-compress-to=             | Keybind  | MISSING  | Archive marked files into one file                                |
+| =A=                   | =dired-do-find-regexp=             | Keybind  | MISSING  | Search marked files, results in quickfix                          |
+| =Q=                   | =dired-do-find-regexp-and-replace= | Keybind  | MISSING  | Replace in marked files (quickfix + =:cdo s///=)                  |
+| =F=                   | =dired-do-find-marked-files=       | Keybind  | MISSING  | Open all marked files                                             |
+| =M-==                 | =dired-backup-diff=                | Keybind  | MISSING  | Diff file with its backup (=file~=)                               |
+| =C-x u= / =C-_=       | =dired-undo=                       | Keybind  | MISSING  | Undo mark changes                                                 |
+| =C-u s=               | =dired-sort-toggle-or-edit=        | Keybind  | PARTIAL  | =s= toggles name/time; no way to edit sort switches               |
+| =C-x M-o=             | =dired-omit-mode=                  | Keybind  | PARTIAL  | =toggle_hidden= only hides dotfiles, no default key, no patterns  |
+| =I= / =N=             | =dired-info= / =dired-man=         | Keybind  | MISSING  | Low priority                                                      |
+
+* TODO Next tasks
+** TODO Split =lua/dired/init.lua= into modules
+- =lua/dired/config.lua=: =gen_default_config()= returning a fresh table (no shared state)
+- =lua/dired/actions.lua=: action registry (=A=, =ORDER=) and all action implementations
+- =lua/dired/keymaps.lua=: =emacs= and =evil= preset tables
+- =lua/dired/init.lua=: only =setup=, =open=, =jump=, =keymap_doc=; =require= the rest lazily
+** TODO Add =plugin/dired.lua=
+- Guard with =vim.g.loaded_dired_plugin=
+- Create =:Dired= / =:DiredJump= and the netrw hijack autocmd with lazy =require("dired")= in the callbacks
+- Merge =vim.g.dired= into the default config with =vim.tbl_deep_extend= (=table.extend= does not exist)
+- Make =setup(opts)= safe to call again after the plugin file ran: re-merge config, remap open Dired buffers, don't duplicate autocmds
+- Closes =tasks/20261116-220152= (Move this to plugin/)
+** TODO Startup performance
+- Measure before/after with =nvim --startuptime=
+- =plugin/dired.lua= must not load the action code; define highlights on first open (or =FileType dired=), not at startup
+** TODO Keymap presets
+- Default preset: exact Emacs keys (=g= revert, =w= copy filename, =G= chgrp, ...), see SHADOWED rows in the table
+- =use_evil_keymaps = true=: Vim-friendly preset (keep =j k l h w b n G= for Vim, move clashing actions to =g=-prefixed keys)
+- =default_keymaps = false= disables both presets, so only =keys= is mapped (the Setup example above says =true=; it should be =false=)
+- Document both presets in the =?= help and the vimdoc
+** TODO Implement missing commands (from the table), in this order
+1. =dired-other-tab=, =dired-other-window=, =dired-jump-other-window= (as Lua functions plus commands)
+2. =Y= / =%S= / =%H= / =%Y= (reuse =transfer= and =regex_op=)
+3. =%l= / =%u=, =*c=, =*.=, =M-}= / =M-{=, =j=
+4. =v=, =C-o=, =a=, =y=, =F=, =M-==
+5. =Z= / =c=, =A= / =Q=, =k= / =l=, =%g=, =%&=, =.=, undo marks
+6. =i= (insert subdir) and everything that depends on it
+** TODO Update docs
+- Document =vim.g.dired=, =use_evil_keymaps= and =default_keymaps= in =dired.config=
+- Regenerate with =make docs= and update the README keybind section
