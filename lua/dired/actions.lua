@@ -140,6 +140,12 @@ action("toggle_details", "Show/hide details", function(buf)
 		goto_name(buf, e.name)
 	end
 end)
+action("toggle_omit", "Show/hide omitted files (omit_files)", function(buf)
+	local st = states[buf]
+	st.omit = not st.omit
+	notify("omit " .. (st.omit and "on" or "off"))
+	render(buf)
+end)
 action("toggle_hidden", "Show/hide dotfiles", function(buf)
 	states[buf].hidden = not states[buf].hidden
 	render(buf)

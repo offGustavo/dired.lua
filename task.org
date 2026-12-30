@@ -118,7 +118,7 @@ Compared against Emacs dired keybinds. Status:
 | =M-==                   | =dired-backup-diff=                  | Keybind  | DONE    | =backup_diff=: diff with =file~=                                                                  |
 | =C-x u= / =C-_=         | =dired-undo=                         | Keybind  | DONE    | =undo=: marks and killed lines (also =C-/=), not file operations, like Emacs                      |
 | =C-u s=                 | =dired-sort-toggle-or-edit=          | Keybind  | DONE    | =[count]s= picks name / time / size / extension / reverse (no =ls= switches: listing is pure Lua) |
-| =C-x M-o=               | =dired-omit-mode=                    | Keybind  | PARTIAL | =toggle_hidden= only hides dotfiles, no default key, no patterns                                  |
+| =C-x M-o=               | =dired-omit-mode=                    | Keybind  | DONE    | =toggle_omit= with the =omit= / =omit_files= options; =toggle_hidden= (dotfiles) stays unbound    |
 | =I= / =N=               | =dired-info= / =dired-man=           | Keybind  | MISSING | Low priority                                                                                      |
 
 * TODO Next tasks

@@ -15,6 +15,7 @@ local common = {
 	["^"] = "up_directory",
 	s = "sort",
 	["("] = "toggle_details",
+	["<C-x><M-o>"] = "toggle_omit",
 	["<"] = "prev_dirline",
 	[">"] = "next_dirline",
 	m = "mark",

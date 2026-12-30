@@ -178,8 +178,9 @@ function M.render(buf)
 		entries = {}
 	end
 	-- lines hidden with kill_lines stay hidden until revert
+	local omit = st.omit and vim.regex(config().omit_files)
 	entries = vim.tbl_filter(function(e)
-		return not st.killed[e.name]
+		return not st.killed[e.name] and not (omit and omit:match_str(e.name))
 	end, entries)
 	local win = fn.bufwinid(buf)
 	local keep = win ~= -1 and st.entries[api.nvim_win_get_cursor(win)[1] - 1]
@@ -309,6 +310,7 @@ local function new_buffer(dir, name)
 		sort = c.sort,
 		hidden = c.show_hidden,
 		details = c.details,
+		omit = c.omit,
 		wdired = false,
 	}
 	local bo = vim.bo[buf]

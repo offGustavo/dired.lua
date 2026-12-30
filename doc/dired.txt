@@ -78,6 +78,7 @@ Emacs preset:
   k                   Hide lines until revert                                          kill_lines
   s                   Toggle sort by name/date ([count]: choose)                       sort
   (                   Show/hide details                                                toggle_details
+  <C-x><M-o>          Show/hide omitted files (omit_files)                             toggle_omit
   (none)              Show/hide dotfiles                                               toggle_hidden
   j                   Go to file                                                       goto_file
   <Space> n           Next line                                                        next_line
@@ -157,6 +158,7 @@ Evil preset (`use_evil_keymaps = true`):
   K                   Hide lines until revert                                          kill_lines
   s                   Toggle sort by name/date ([count]: choose)                       sort
   (                   Show/hide details                                                toggle_details
+  <C-x><M-o>          Show/hide omitted files (omit_files)                             toggle_omit
   (none)              Show/hide dotfiles                                               toggle_hidden
   J                   Go to file                                                       goto_file
   (none)              Next line                                                        next_line
@@ -281,6 +283,8 @@ Default values:
     sort = "name", -- "name" | "time" | "size" | "extension"
     details = true, -- show permissions/owner/group/size/date
     hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
+    omit = false, -- hide the files matching `omit_files` (toggle: `C-x M-o`)
+    omit_files = [[\v^\.?#|\~$|\.(o|so|a|elc|pyc|class)$]], -- Vim regexp
     -- Vim regexp of the files flagged by `%&` (flag_garbage)
     garbage_files = [[\v\.(aux|bak|dvi|log|orig|rej|toc)$]],
     -- numbered backups (`file.~N~`) kept by `.` (clean_directory): newest, oldest

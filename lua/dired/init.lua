@@ -132,6 +132,8 @@ local defaults = {
 	sort = "name", -- "name" | "time" | "size" | "extension"
 	details = true, -- show permissions/owner/group/size/date
 	hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
+	omit = false, -- hide the files matching `omit_files` (toggle: `C-x M-o`)
+	omit_files = [[\v^\.?#|\~$|\.(o|so|a|elc|pyc|class)$]], -- Vim regexp
 	-- Vim regexp of the files flagged by `%&` (flag_garbage)
 	garbage_files = [[\v\.(aux|bak|dvi|log|orig|rej|toc)$]],
 	-- numbered backups (`file.~N~`) kept by `.` (clean_directory): newest, oldest

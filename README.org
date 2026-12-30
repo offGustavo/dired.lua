@@ -80,6 +80,7 @@ Dired:
   k                   Hide lines until revert                                          kill_lines
   s                   Toggle sort by name/date ([count]: choose)                       sort
   (                   Show/hide details                                                toggle_details
+  <C-x><M-o>          Show/hide omitted files (omit_files)                             toggle_omit
   (none)              Show/hide dotfiles                                               toggle_hidden
   j                   Go to file                                                       goto_file
   <Space> n           Next line                                                        next_line
@@ -167,6 +168,7 @@ Dired (use_evil_keymaps = true):
   K                   Hide lines until revert                                          kill_lines
   s                   Toggle sort by name/date ([count]: choose)                       sort
   (                   Show/hide details                                                toggle_details
+  <C-x><M-o>          Show/hide omitted files (omit_files)                             toggle_omit
   (none)              Show/hide dotfiles                                               toggle_hidden
   J                   Go to file                                                       goto_file
   (none)              Next line                                                        next_line
