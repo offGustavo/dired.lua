@@ -311,7 +311,7 @@ local function dir_buffer(dir)
 end
 
 -- Like the builtin nvim.dir, the buffer is named after the directory (so `%`,
--- CTRL-G and the statusline show it).
+-- CTRL-G and the statusline show it) and its |:bcd| is the directory.
 local function new_buffer(dir)
 	local buf, taken = dir_buffer(dir)
 	if not buf then
@@ -340,6 +340,9 @@ local function new_buffer(dir)
 	bo.filetype = "dired"
 	bo.modifiable = false
 	bo.buflisted = true
+	api.nvim_buf_call(buf, function()
+		pcall(api.nvim_cmd, { cmd = "bcd", args = { dir }, magic = { file = false, bar = false } }, {})
+	end)
 	M.map_normal(buf)
 
 	local g = api.nvim_create_augroup("dired_buf_" .. buf, { clear = true })
