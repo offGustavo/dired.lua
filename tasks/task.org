@@ -124,7 +124,8 @@ Compared against Emacs dired keybinds. Status:
 | =I=                     | =dired-info=                         | Keybind  | WONTFIX  | Neovim has no Info reader                                                                         |
 
 * TODO Next tasks
-** TODO make =.= expand to full_path
+** DONE make =.= expand to full_path
+- [X] =nvim .= / =:edit .= reuse the buffer named =.=: rename it to the directory, so =%=, =:ls= and CTRL-G show the full path
 ** DONE =next_line= and =previous_line= should move in the current window only
 - [X] =cursor_to= moves the current window when it shows the buffer (=bufwinid()= gave the first one)
 - [X] =draw= / =render= keep the cursor of every window showing the buffer, not only the first

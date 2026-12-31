@@ -333,6 +333,9 @@ local function new_buffer(dir)
 		buf = api.nvim_create_buf(true, false)
 		-- a modified buffer already holds the name: fall back to a URI
 		api.nvim_buf_set_name(buf, taken and "dired://" .. dir or dir)
+	else
+		-- `:edit .` names it `.`: show the full path, like a new buffer
+		api.nvim_buf_set_name(buf, dir)
 	end
 	local c = config()
 	states[buf] = {
