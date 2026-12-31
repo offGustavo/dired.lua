@@ -132,15 +132,15 @@ function M.draw(buf)
 		end
 	end
 
-	local win = fn.bufwinid(buf)
-	local cur = win ~= -1 and api.nvim_win_get_cursor(win)
+	local wins = fn.win_findbuf(buf)
+	local curs = vim.tbl_map(api.nvim_win_get_cursor, wins)
 	local bo = vim.bo[buf]
 	local ul = bo.undolevels
 	bo.modifiable, bo.undolevels = true, -1 -- the listing is not undoable
 	api.nvim_buf_set_lines(buf, 0, -1, false, lines)
 	bo.modifiable, bo.undolevels, bo.modified = st.wdired, ul, false
-	if cur then
-		pcall(api.nvim_win_set_cursor, win, { math.min(cur[1], #lines), cur[2] })
+	for k, win in ipairs(wins) do
+		pcall(api.nvim_win_set_cursor, win, { math.min(curs[k][1], #lines), curs[k][2] })
 	end
 
 	api.nvim_buf_clear_namespace(buf, M.ns, 0, -1)
@@ -149,9 +149,18 @@ function M.draw(buf)
 	end
 end
 
--- Move the cursor to entry `i` (on its name).
-function M.cursor_to(buf, i)
-	local win, e = fn.bufwinid(buf), states[buf].entries[i]
+-- The window showing `buf` that cursor moves act on: the current one when it
+-- shows `buf` (|bufwinid()| would give the first one), or -1.
+function M.win(buf)
+	local cur = api.nvim_get_current_win()
+	return api.nvim_win_get_buf(cur) == buf and cur or fn.bufwinid(buf)
+end
+
+-- Move the cursor of `win` (default: |dired-buffer.win()|) to entry `i`, on
+-- its name.
+function M.cursor_to(buf, i, win)
+	win = win or M.win(buf)
+	local e = states[buf].entries[i]
 	if win ~= -1 and e then
 		api.nvim_win_set_cursor(win, { i + 1, e.col })
 	end
@@ -182,22 +191,28 @@ function M.render(buf)
 	entries = vim.tbl_filter(function(e)
 		return not st.killed[e.name] and not (omit and omit:match_str(e.name))
 	end, entries)
-	local win = fn.bufwinid(buf)
-	local keep = win ~= -1 and st.entries[api.nvim_win_get_cursor(win)[1] - 1]
+	-- every window showing the buffer keeps its own file under the cursor
+	local keep = {}
+	for _, win in ipairs(fn.win_findbuf(buf)) do
+		local e = st.entries[api.nvim_win_get_cursor(win)[1] - 1]
+		keep[win] = e and e.name
+	end
 
 	st.entries = entries
-	local present = {}
-	for _, e in ipairs(entries) do
-		present[e.name] = true
+	local index = {}
+	for i, e in ipairs(entries) do
+		index[e.name] = i
 	end
 	for n in pairs(st.marks) do
-		if not present[n] then
+		if not index[n] then
 			st.marks[n] = nil
 		end
 	end
 	M.draw(buf)
-	if keep then
-		M.goto_name(buf, keep.name)
+	for win, name in pairs(keep) do
+		if index[name] then
+			M.cursor_to(buf, index[name], win)
+		end
 	end
 end
 

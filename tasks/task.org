@@ -124,6 +124,10 @@ Compared against Emacs dired keybinds. Status:
 | =I=                     | =dired-info=                         | Keybind  | WONTFIX  | Neovim has no Info reader                                                                         |
 
 * TODO Next tasks
+** TODO make =.= expand to full_path
+** DONE =next_line= and =previous_line= should move in the current window only
+- [X] =cursor_to= moves the current window when it shows the buffer (=bufwinid()= gave the first one)
+- [X] =draw= / =render= keep the cursor of every window showing the buffer, not only the first
 ** DONE Split =lua/dired/init.lua= into modules
 - [X] =lua/dired/util.lua=: notifications, paths, prompts, sizes, uid/gid names, permission parsing
 - [X] =lua/dired/fs.lua=: listing, recursive copy, move
@@ -165,6 +169,7 @@ Compared against Emacs dired keybinds. Status:
 - [X] Document the new commands (=:DiredOtherWindow=, =:DiredOtherTab=, =:DiredJumpOtherWindow=)
 - [X] Regenerate with =make docs= (also writes the evil keybinds block in the README)
 ** TODO Insert subdirectories (=i=, =$=, =M-$=, =C-M-n= / =C-M-p= / =C-M-u=, =*s=)
+
 Deferred: a buffer showing several directories needs a different model, not just a new action:
 - entries, marks and killed lines are keyed by name and indexed by line (=line - 1=); they need full
   paths and a line -> (directory, entry) map
