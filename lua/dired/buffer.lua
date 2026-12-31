@@ -296,9 +296,29 @@ end
 
 -- buffers ===================================================================
 
-local function new_buffer(dir, name)
-	local buf = api.nvim_create_buf(false, false)
-	api.nvim_buf_set_name(buf, name)
+-- A buffer that already has `dir` as its name and can become the listing:
+-- the empty one `:edit dir` makes.
+local function dir_buffer(dir)
+	for _, b in ipairs(api.nvim_list_bufs()) do
+		if not states[b] and fs.normalize(api.nvim_buf_get_name(b)) == dir then
+			local empty = api.nvim_buf_line_count(b) == 1 and api.nvim_buf_get_lines(b, 0, 1, false)[1] == ""
+			if vim.bo[b].buftype == "" and not vim.bo[b].modified and empty then
+				return b
+			end
+			return nil, true
+		end
+	end
+end
+
+-- Like the builtin nvim.dir, the buffer is named after the directory (so `%`,
+-- CTRL-G and the statusline show it).
+local function new_buffer(dir)
+	local buf, taken = dir_buffer(dir)
+	if not buf then
+		buf = api.nvim_create_buf(true, false)
+		-- a modified buffer already holds the name: fall back to a URI
+		api.nvim_buf_set_name(buf, taken and "dired://" .. dir or dir)
+	end
 	local c = config()
 	states[buf] = {
 		dir = dir,
@@ -319,6 +339,7 @@ local function new_buffer(dir, name)
 	bo.bufhidden = "hide"
 	bo.filetype = "dired"
 	bo.modifiable = false
+	bo.buflisted = true
 	M.map_normal(buf)
 
 	local g = api.nvim_create_augroup("dired_buf_" .. buf, { clear = true })
@@ -332,6 +353,15 @@ local function new_buffer(dir, name)
 			vim.opt_local.cursorline = true
 			vim.opt_local.wrap = false
 			vim.opt_local.foldenable = false
+		end,
+	})
+	api.nvim_create_autocmd("BufReadCmd", { -- :edit re-reads the listing
+		group = g,
+		buffer = buf,
+		callback = function()
+			if not states[buf].wdired then
+				M.render(buf)
+			end
 		end,
 	})
 	api.nvim_create_autocmd("BufWriteCmd", {
@@ -368,7 +398,7 @@ function M.open(dir, name)
 			existing = b
 		end
 	end
-	local buf = existing or new_buffer(dir, "dired://" .. dir .. "/")
+	local buf = existing or new_buffer(dir)
 	if api.nvim_get_current_buf() == buf then
 		M.render(buf)
 	else

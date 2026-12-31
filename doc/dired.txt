@@ -11,8 +11,8 @@ Every line of a Dired buffer is plain text, laid out like `ls -l` in Emacs:
     lrwxrwxrwx me users    5 2026-12-19 10:00 link -> a.txt
 <
 The first column is the mark: `*` marked, `D` flagged for deletion.
-Directory buffers are named `dired:///path/to/dir/` and re-read every time
-they are entered.
+Directory buffers are named after the directory, like the builtin
+`nvim.dir` listing, and re-read every time they are entered.
 
 # Setup ~
 No setup is needed: `plugin/dired.lua` calls |dired.setup()|. Options

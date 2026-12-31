@@ -11,8 +11,8 @@
 ---     lrwxrwxrwx me users    5 2026-12-19 10:00 link -> a.txt
 --- <
 --- The first column is the mark: `*` marked, `D` flagged for deletion.
---- Directory buffers are named `dired:///path/to/dir/` and re-read every time
---- they are entered.
+--- Directory buffers are named after the directory, like the builtin
+--- `nvim.dir` listing, and re-read every time they are entered.
 ---
 --- # Setup ~
 --- No setup is needed: `plugin/dired.lua` calls |dired.setup()|. Options
@@ -226,7 +226,10 @@ function M.setup(opts)
 				vim.schedule(function()
 					if api.nvim_buf_is_valid(a.buf) and api.nvim_get_current_buf() == a.buf then
 						M.open(name)
-						pcall(api.nvim_buf_delete, a.buf, { force = true })
+						-- the listing reuses the buffer when it can
+						if vim.bo[a.buf].filetype ~= "dired" then
+							pcall(api.nvim_buf_delete, a.buf, { force = true })
+						end
 					end
 				end)
 			end,
